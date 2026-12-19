@@ -1,20 +1,29 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# JodoCo Creator Studio
 
-# Run and deploy your AI Studio app
+Create Instagram Reels and carousels from a topic or script.
 
-This contains everything you need to run your app locally.
+## Setup
 
-View your app in AI Studio: https://ai.studio/apps/2409ae23-15c1-419a-8bd6-e9146c3018f1
+1. Install Node.js 20 or newer, then run `npm install`.
+2. Copy `.env.example` to `.env` and add your keys.
+3. Install [ffmpeg](https://ffmpeg.org/download.html), or put `ffmpeg` and `ffprobe` in `bin/`.
+4. Run `npm run dev` and open http://localhost:3000.
 
-## Run Locally
+For production: `npm run build`, then `npm start`. Keep the `src` folder, because exports are bundled from it.
 
-**Prerequisites:**  Node.js
+## How reels are made
 
+The code is in `src/reel-engine`:
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+| Step | File | Notes |
+| --- | --- | --- |
+| Script to shots | `server/shotList.ts` | Uses Gemini if a key is set. Otherwise your script is cut into shots. |
+| Voiceover | `server/voice.ts` | Kokoro-82M, runs locally. Downloads about 90 MB on first use. |
+| Footage | `server/footage.ts` | Pixabay, Pexels, or your own uploads. |
+| Animated pictures | `scenes.ts`, `composition/Art.tsx` | Used instead of footage in Animated reels. Chosen from the spoken words and coloured from the brand accent. |
+| Music | `server/music.ts` | Generated tracks. Add your own files to `media/music`. |
+| Video | `composition/` | The same React code draws the preview and the MP4. |
+
+Generated files are kept in `media/`, which is not committed.
+
+Remotion is free for individuals and companies of up to 3 people. Larger companies need a [licence](https://www.remotion.dev/license).

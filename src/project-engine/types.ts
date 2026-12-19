@@ -1,6 +1,7 @@
 import { ReelProject } from '../types';
 import { CarouselProject } from '../carousel-engine/types';
 import { JodoCoGeneratedContent, VisualDirection } from '../content-engine/types';
+import { Brand } from '../reel-engine/types';
 
 export const PROJECT_SCHEMA_VERSION = 1;
 export const CONTENT_MODEL_VERSION = '1.0.0';
@@ -58,6 +59,9 @@ export interface JodoCoProject {
   visualDirection?: VisualDirection;
   reelProject: ReelProject;
   carouselProject: CarouselProject;
+  /** The reel built with the footage-based reel engine. */
+  reelId?: string;
+  brandKit?: Brand;
   assets: JodoCoAsset[];
   projectStatus: ProjectStatus;
   createdAt: string;

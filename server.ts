@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import express from 'express';
 import http from 'http';
 import path from 'path';
@@ -11,16 +12,20 @@ import { generateJodoCoContent } from './src/content-engine';
 import { startVisualGeneration, getVisualJobStatus } from './src/visual-engine/veoService';
 import { runServerAiEditorialReview } from './src/quality-engine/editorialReviewService';
 import { runProductionReadinessCheck } from './src/quality-engine';
+import { reelRoutes } from './src/reel-engine/server/routes';
 
 const app = express();
 const PORT = 3000;
 
 app.use(express.json({ limit: '10mb' }));
 
+// Reel engine v2. Mounted before the rate limiter because the studio polls for progress.
+app.use(reelRoutes(PORT));
+
 // Set up rate limiters
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 100, // Limit each IP to 100 requests per window
+  max: 5000, // Limit each IP to 5000 requests per window
   message: { success: false, error: 'Too many requests from this IP, please try again after 15 minutes' },
   standardHeaders: true,
   legacyHeaders: false,
@@ -28,7 +33,7 @@ const apiLimiter = rateLimit({
 
 const generateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 30, // Limit each IP to 30 generation requests per window
+  max: 5000, // Limit each IP to 5000 generation requests per window
   message: { success: false, error: 'Generation rate limit exceeded, please try again later' },
   standardHeaders: true,
   legacyHeaders: false,
@@ -36,8 +41,8 @@ const generateLimiter = rateLimit({
 
 const exportLimiter = rateLimit({
   windowMs: 60 * 60 * 1000, // 1 hour
-  max: 10, // Limit each IP to 10 export requests per hour
-  message: { success: false, error: 'Export rate limit exceeded. You can export up to 10 reels per hour.' },
+  max: 100, // Limit each IP to 100 export requests per windowMs
+  message: { success: false, error: 'Export rate limit exceeded. You can export up to 100 reels per hour.' },
   standardHeaders: true,
   legacyHeaders: false,
 });
@@ -296,11 +301,18 @@ app.post('/api/export-reel', exportLimiter, async (req, res) => {
     renderQueue.add(async () => {
       return new Promise<void>((resolve) => {
         const pyScript = path.join(process.cwd(), 'scripts', 'generate_mp4.py');
-        const child = spawn('python3', [pyScript, '--output', targetFilePath, '--config', configPath]);
+        const child = spawn('python', [pyScript, '--output', targetFilePath, '--config', configPath]);
+        child.stdout.on('data', (data) => process.stdout.write(data));
 
         let stderrData = '';
         child.stderr.on('data', (data) => {
           stderrData += data.toString();
+        });
+
+        child.on('error', (err) => {
+          console.error(`Spawn error for python3:`, err);
+          jobs[jobId] = { status: 'error', progress: 0, error: `Failed to start rendering process: ${err.message}`, createdAt: Date.now() };
+          resolve();
         });
 
         child.on('close', async (code) => {
@@ -397,12 +409,20 @@ function probeVideoFile(filePath: string): Promise<{ verified: boolean; metadata
       return resolve(null);
     }
 
-    const child = spawn('ffprobe', ['-v', 'error', '-show_format', '-show_streams', '-of', 'json', filePath]);
+    const ffprobePath = fs.existsSync(path.join(process.cwd(), 'bin', 'ffprobe.exe')) 
+      ? path.join(process.cwd(), 'bin', 'ffprobe.exe') 
+      : 'ffprobe';
+    const child = spawn(ffprobePath, ['-v', 'error', '-show_format', '-show_streams', '-of', 'json', filePath]);
     let stdoutData = '';
     child.stdout.on('data', (data) => {
       stdoutData += data.toString();
     });
     
+    child.on('error', (err) => {
+      console.error(`Spawn error for ffprobe:`, err.message);
+      return resolve(null);
+    });
+
     child.on('close', (code) => {
       if (code !== 0) {
         return resolve(null);
@@ -523,6 +543,22 @@ async function startServer() {
       server: {
         middlewareMode: true,
         hmr: { server: httpServer },
+        watch: {
+          // CRITICAL: Ignore backend output directories to prevent page reloads during export
+          ignored: [
+            '**/.tmp/**',
+            '**/media/**',
+            '**/public/exports/**',
+            '**/temp_render_*/**',
+            '**/scripts/**',
+            '**/bin/**',
+            '**/*.py',
+            '**/*.mp4',
+            '**/*.wav',
+            '**/*.svg',
+            '**/*.png',
+          ]
+        }
       },
       appType: 'spa',
     });

@@ -1,0 +1,28 @@
+import { ClipCandidate, Reel } from '../types';
+
+async function call<T>(url: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(url, init);
+  const body = await res.json().catch(() => null);
+  if (!res.ok || !body) throw new Error(body?.error || `The server returned an error (HTTP ${res.status}).`);
+  return body as T;
+}
+const json = (method: string, body: unknown = {}): RequestInit => ({ method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+
+export interface Setup {
+  footage: boolean;
+  writer: boolean;
+  tracks: string[];
+}
+
+export const api = {
+  setup: () => call<Setup>('/api/reels/setup'),
+  create: (input: unknown) => call<Reel>('/api/reels', json('POST', input)),
+  get: (id: string) => call<Reel>(`/api/reels/${id}`),
+  patch: (id: string, patch: unknown) => call<Reel>(`/api/reels/${id}`, json('PATCH', patch)),
+  fillFootage: (id: string) => call<Reel>(`/api/reels/${id}/footage`, json('POST')),
+  export: (id: string) => call<Reel>(`/api/reels/${id}/export`, json('POST')),
+  search: (q: string) => call<ClipCandidate[]>(`/api/reels/footage?q=${encodeURIComponent(q)}`),
+  useClip: (id: string, shot: string, clipId: string) => call<Reel>(`/api/reels/${id}/shots/${shot}/clip`, json('POST', { clipId })),
+  upload: (id: string, shot: string, file: File) =>
+    call<Reel>(`/api/reels/${id}/shots/${shot}/clip`, { method: 'PUT', headers: { 'Content-Type': 'application/octet-stream' }, body: file }),
+};

@@ -6,3 +6,6 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# Reel engine: downloaded footage, voices, models and exports
+media/

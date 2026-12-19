@@ -19,7 +19,6 @@ import {
   XCircle,
 } from 'lucide-react';
 import { JodoCoProject } from '../project-engine/types';
-import { VideoExporter } from './VideoExporter';
 import { exportCarouselAsJson } from '../carousel-engine/exportCarousel';
 import { runProductionReadinessCheck } from '../quality-engine';
 
@@ -169,7 +168,7 @@ Last Updated: ${new Date(project.updatedAt).toLocaleString()}`;
                     Deliverable 1: Core 9:16 Reel
                   </h2>
                   <p className="text-xs text-slate-500">
-                    Full audio-reactive MP4 with BGM, voiceover, and kinetic text.
+                    1080 × 1920 MP4 with footage, voiceover, captions and music.
                   </p>
                 </div>
               </div>
@@ -183,37 +182,18 @@ Last Updated: ${new Date(project.updatedAt).toLocaleString()}`;
               </button>
             </div>
 
-            {/* Quick Reel Specs */}
-            <div className="grid grid-cols-3 gap-3 mb-6">
-              <div className="bg-slate-50 rounded-xl p-3 border border-slate-100">
-                <span className="text-[10px] uppercase tracking-wider text-slate-400 font-bold block mb-0.5">
-                  Resolution
-                </span>
-                <span className="text-xs font-black text-[#1A2B48]">1080 × 1920</span>
-                <span className="text-[10px] text-slate-500 block">9:16 Vertical</span>
-              </div>
-              <div className="bg-slate-50 rounded-xl p-3 border border-slate-100">
-                <span className="text-[10px] uppercase tracking-wider text-slate-400 font-bold block mb-0.5">
-                  Duration
-                </span>
-                <span className="text-xs font-black text-[#1A2B48]">
-                  ~{reel.duration || 25.0}s
-                </span>
-                <span className="text-[10px] text-slate-500 block">
-                  {reel.scenes.length} Scenes
-                </span>
-              </div>
-              <div className="bg-slate-50 rounded-xl p-3 border border-slate-100">
-                <span className="text-[10px] uppercase tracking-wider text-slate-400 font-bold block mb-0.5">
-                  Audio Pipeline
-                </span>
-                <span className="text-xs font-black text-[#1A2B48]">Full Mix</span>
-                <span className="text-[10px] text-emerald-600 block font-medium">BGM + VO + SFX</span>
-              </div>
-            </div>
-
-            {/* Embedded VideoExporter Component */}
-            <VideoExporter project={reel} assets={project.assets || []} />
+            <p className="text-sm text-slate-600 mb-5">
+              {project.reelId
+                ? 'Preview, edit and export this reel in the Reel Studio.'
+                : 'No reel yet. Create one in the Reel Studio, then export it there.'}
+            </p>
+            <button
+              onClick={() => onNavigateToTab('reel')}
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#1A2B48] hover:bg-[#253D66] text-white text-sm font-bold cursor-pointer transition-colors"
+            >
+              <Film className="w-4 h-4" />
+              <span>{project.reelId ? 'Open and export reel' : 'Create reel'}</span>
+            </button>
           </div>
         </div>
 

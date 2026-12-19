@@ -15,6 +15,7 @@ import { UnifiedExportView } from './components/UnifiedExportView';
 import { ProductionQualityView } from './components/ProductionQualityView';
 import { ProjectManagerModal } from './components/ProjectManagerModal';
 import { JodoCoLogo } from './components/JodoCoLogo';
+import { ReelStudio } from './reel-engine/ui/ReelStudio';
 import { JODOCO_LOGO } from './brand/assets';
 import { CarouselProject } from './carousel-engine/types';
 import { KNOWN_CAROUSEL_FIXTURE } from './carousel-engine/fixture';
@@ -80,7 +81,7 @@ export default function App() {
   } = useProjectWorkspace();
 
   const [isProjectManagerOpen, setIsProjectManagerOpen] = useState(false);
-  const [reelSubView, setReelSubView] = useState<'player' | 'storyboard' | 'brand'>('player');
+  const [reelSubView, setReelSubView] = useState<'studio' | 'player' | 'storyboard' | 'brand'>('studio');
 
   const project = activeProject.reelProject;
   const carouselProject = activeProject.carouselProject;
@@ -519,6 +520,16 @@ export default function App() {
 
               <div className="flex items-center gap-1.5 bg-[#FAF8F5] p-1 rounded-xl border border-[#EAE6DF]">
                 <button
+                  onClick={() => setReelSubView('studio')}
+                  className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    reelSubView === 'studio'
+                      ? 'bg-[#1A2B48] text-white shadow-2xs'
+                      : 'text-[#1A2B48]/70 hover:text-[#1A2B48]'
+                  }`}
+                >
+                  Reel Studio
+                </button>
+                <button
                   onClick={() => setReelSubView('player')}
                   className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     reelSubView === 'player'
@@ -526,7 +537,7 @@ export default function App() {
                       : 'text-[#1A2B48]/70 hover:text-[#1A2B48]'
                   }`}
                 >
-                  Player & Scrubber
+                  Classic Player
                 </button>
                 <button
                   onClick={() => setReelSubView('storyboard')}
@@ -536,7 +547,7 @@ export default function App() {
                       : 'text-[#1A2B48]/70 hover:text-[#1A2B48]'
                   }`}
                 >
-                  Storyboard Editor
+                  Classic Storyboard
                 </button>
                 <button
                   onClick={() => setReelSubView('brand')}
@@ -550,6 +561,22 @@ export default function App() {
                 </button>
               </div>
             </div>
+
+            {/* Reel Subview: footage-based studio */}
+            {reelSubView === 'studio' && (
+              <ReelStudio
+                key={activeProject.id}
+                topic={activeProject.topic}
+                script={
+                  activeProject.generatedContent?.coreReel.scenes.map((s) => s.voiceoverScript).join(' ') ||
+                  activeProject.originalScript
+                }
+                reelId={activeProject.reelId}
+                brand={activeProject.brandKit}
+                onReelChange={(reelId) => updateActiveProject((prev) => ({ ...prev, reelId }))}
+                onBrandChange={(brandKit) => updateActiveProject((prev) => ({ ...prev, brandKit }))}
+              />
+            )}
 
             {/* Reel Subview: Player Mode */}
             {reelSubView === 'player' && (

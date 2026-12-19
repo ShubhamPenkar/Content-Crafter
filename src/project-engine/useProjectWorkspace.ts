@@ -603,6 +603,7 @@ export function useProjectWorkspace(): UseProjectWorkspaceReturn {
         ...JSON.parse(JSON.stringify(target)),
         id: `project-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
         name: `${target.name} (Copy)`,
+        reelId: undefined, // reels live on the server, so a copy starts its own
         createdAt: timestamp,
         updatedAt: timestamp,
         schemaVersion: PROJECT_SCHEMA_VERSION,
