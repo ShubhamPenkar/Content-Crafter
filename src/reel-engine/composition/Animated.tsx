@@ -1,6 +1,6 @@
 import React from 'react';
 import { AbsoluteFill, interpolate, Sequence, spring, useCurrentFrame, useVideoConfig } from 'remotion';
-import { pickScenes, ScenePick } from '../scenes';
+import { ScenePick } from '../scenes';
 import { Brand, REEL_HEIGHT, REEL_WIDTH, Shot } from '../types';
 import { Art } from './Art';
 import { hookLayout } from './Overlays';
@@ -114,23 +114,14 @@ const Scene: React.FC<{ shot: Shot; brand: Brand; pick: ScenePick; bg: SceneBg; 
   );
 };
 
-export const Animated: React.FC<{ shots: Shot[]; brand: Brand; palette: Palette }> = ({ shots, brand, palette }) => {
+export const AnimatedShot: React.FC<{ shot: Shot; brand: Brand; pick: ScenePick; bg: SceneBg; index: number; isLast: boolean; palette: Palette }> = ({ shot, brand, pick, bg, index, isLast, palette }) => {
   const { fps } = useVideoConfig();
-  const picks = pickScenes(shots);
-  const bgs = backgrounds(shots.length);
+  const from = Math.round(shot.start * fps);
+  // Each scene stays underneath while the next one wipes over it.
+  const frames = Math.round((shot.start + shot.duration) * fps) - from + (isLast ? 0 : IN);
   return (
-    <AbsoluteFill style={{ backgroundColor: palette.deep }}>
-      {shots.map((shot, i) => {
-        const from = Math.round(shot.start * fps);
-        const frames = Math.round((shot.start + shot.duration) * fps) - from;
-        // Each scene stays underneath while the next one wipes over it.
-        const tail = i < shots.length - 1 ? IN : 0;
-        return (
-          <Sequence key={shot.id} from={from} durationInFrames={frames + tail}>
-            <Scene shot={shot} brand={brand} pick={picks[i]} bg={bgs[i]} index={i} frames={frames + tail} c={palette} />
-          </Sequence>
-        );
-      })}
-    </AbsoluteFill>
+    <Sequence from={from} durationInFrames={frames}>
+      <Scene shot={shot} brand={brand} pick={pick} bg={bg} index={index} frames={frames} c={palette} />
+    </Sequence>
   );
 };

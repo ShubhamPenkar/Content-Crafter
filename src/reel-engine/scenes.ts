@@ -1,4 +1,4 @@
-import { Shot } from './types';
+import type { ReelMode, Shot } from './types';
 
 /** Every animated picture, its name in the studio, and the spoken words that call for it. Earlier rows win. */
 export const SCENES = [
@@ -37,9 +37,10 @@ export interface ScenePick {
 
 const bare = (t: string) => t.toLowerCase().replace(/[^a-z]/g, '');
 
-/** Chooses a picture per shot. Prefers ones this reel has not used yet. */
-export function pickScenes(shots: Shot[]): ScenePick[] {
-  const used = new Set<SceneId>(shots.flatMap((s) => (s.scene ? [s.scene] : [])));
+/** Chooses a picture per shot. Prefers ones this reel has not used yet. Shots showing footage don't use one up. */
+export function pickScenes(shots: Shot[], mode: ReelMode = 'animated'): ScenePick[] {
+  const isDrawn = (s: Shot) => (s.visual ?? mode) === 'animated' && s.layout !== 'cta';
+  const used = new Set<SceneId>(shots.flatMap((s) => (s.scene && isDrawn(s) ? [s.scene] : [])));
   let previous: SceneId | undefined;
   return shots.map((shot) => {
     const hits = SCENES.flatMap((s) => {
@@ -50,9 +51,10 @@ export function pickScenes(shots: Shot[]): ScenePick[] {
     const pick: ScenePick = shot.scene
       ? { id: shot.scene, at: hits.find((h) => h.id === shot.scene)?.at ?? key?.start ?? 0.2 }
       : hits.find((h) => !used.has(h.id)) ?? hits.find((h) => h.id !== previous) ?? { id: 'word', at: key?.start ?? 0.2 };
-    // Pictures belonging to the end card are never drawn, so they stay available.
-    if (shot.layout !== 'cta') used.add(pick.id);
-    previous = pick.id;
+    if (isDrawn(shot)) {
+      used.add(pick.id);
+      previous = pick.id;
+    }
     return pick;
   });
 }

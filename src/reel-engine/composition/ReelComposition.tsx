@@ -1,10 +1,10 @@
 import React, { useMemo } from 'react';
 import { AbsoluteFill, Audio, interpolate, Sequence, useVideoConfig } from 'remotion';
-import { Reel, REEL_FPS } from '../types';
+import { Reel, REEL_FPS, visualOf } from '../types';
 import { pickScenes } from '../scenes';
-import { Animated } from './Animated';
+import { AnimatedShot } from './Animated';
 import { Captions } from './Captions';
-import { Footage, toCuts } from './Footage';
+import { FootageCut, toCuts } from './Footage';
 import { Cta, Hook, List, Stat } from './Overlays';
 import { backgrounds, paletteFor } from './palette';
 
@@ -22,28 +22,30 @@ export const ReelComposition: React.FC<ReelProps> = ({ reel, baseUrl }) => {
   const { fps, durationInFrames } = useVideoConfig();
   const { brand } = reel;
   const resolve = (url: string) => (url.startsWith('/') ? baseUrl + url : url);
-  const animated = reel.mode === 'animated';
-  const cuts = useMemo(() => toCuts(animated ? reel.shots.map((s) => ({ ...s, clips: [] })) : reel.shots, fps), [animated, reel.shots, fps]);
-  const scenes = useMemo(() => (animated ? pickScenes(reel.shots) : []), [animated, reel.shots]);
+  // Each shot is either footage or a drawn scene. Drawn shots are always a single cut.
+  const cuts = useMemo(() => toCuts(reel.shots.map((s) => (visualOf(reel, s) === 'animated' ? { ...s, clips: [] } : s)), fps), [reel.mode, reel.shots, fps]);
+  const scenes = useMemo(() => pickScenes(reel.shots, reel.mode ?? 'footage'), [reel.mode, reel.shots]);
   const palette = paletteFor(brand.accent);
   const bgs = backgrounds(reel.shots.length);
   const ctaStart = Math.round((reel.shots[reel.shots.length - 1]?.start ?? 0) * fps);
 
   return (
     <AbsoluteFill style={{ backgroundColor: '#000' }}>
-      {animated ? (
-        <Animated shots={reel.shots} brand={brand} palette={palette} />
-      ) : (
-        <>
-          <Footage cuts={cuts} accent={brand.accent} resolve={resolve} />
-          {/* Keeps text readable over bright footage. */}
-          <AbsoluteFill style={{ background: 'linear-gradient(180deg, rgba(0,0,0,.34) 0%, rgba(0,0,0,0) 24%, rgba(0,0,0,0) 48%, rgba(0,0,0,.62) 100%)' }} />
-        </>
-      )}
+      {/* Drawn in order, so every cut lands on top of the one before it. */}
+      {cuts.map((cut, n) => {
+        const i = reel.shots.findIndex((x) => x.id === cut.shot.id);
+        const isLast = n === cuts.length - 1;
+        return visualOf(reel, cut.shot) === 'animated' ? (
+          <AnimatedShot key={cut.from} shot={cut.shot} brand={brand} pick={scenes[i]} bg={bgs[i]} index={i} isLast={isLast} palette={palette} />
+        ) : (
+          <FootageCut key={cut.from} cut={cut} index={n} isLast={isLast} accent={brand.accent} resolve={resolve} />
+        );
+      })}
 
       {reel.shots.map((shot, i) => {
         const from = Math.round(shot.start * fps);
         const frames = Math.round((shot.start + shot.duration) * fps) - from;
+        const animated = visualOf(reel, shot) === 'animated';
         const hit = Math.round((scenes[i]?.at ?? 0) * fps);
         // The highlight has to stand out from the scene behind it.
         const accent = animated && bgs[i] === 'accent' ? palette.sun : brand.accent;

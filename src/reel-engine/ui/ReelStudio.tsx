@@ -3,7 +3,7 @@ import { Player, PlayerRef } from '@remotion/player';
 import { AlertTriangle, Check, Copy, Download, Film, LayoutGrid, Loader2, Plus, RefreshCw, Search, Shapes, Upload, Wand2, X } from 'lucide-react';
 import { ReelComposition, reelFrames } from '../composition/ReelComposition';
 import { pickScenes, SceneId, SCENES } from '../scenes';
-import { Brand, ClipCandidate, DEFAULT_BRAND, Reel, REEL_FPS, REEL_HEIGHT, REEL_WIDTH, ReelMode, ScriptIdea, Shot, VOICES } from '../types';
+import { Brand, Clip, ClipCandidate, DEFAULT_BRAND, Reel, REEL_FPS, REEL_HEIGHT, REEL_WIDTH, ReelMode, ScriptIdea, Shot, visualOf, VOICES } from '../types';
 import { api, Setup } from './api';
 import { Library } from './Library';
 
@@ -147,7 +147,7 @@ export const ReelStudio: React.FC<Props> = ({ topic: initialTopic, script: initi
     reel && (JSON.stringify(brand) !== JSON.stringify(reel.brand) || look.mode !== (reel.mode ?? 'footage') || look.voice !== reel.voice || look.speed !== reel.speed || look.captionStyle !== reel.captionStyle || look.music !== reel.music);
   const inputProps = useMemo(() => (reel ? { reel: { ...reel, brand, mode: look.mode, captionStyle: look.captionStyle as Reel['captionStyle'] }, baseUrl: '' } : null), [reel, brand, look.mode, look.captionStyle]);
   const animated = look.mode === 'animated';
-  const scenes = useMemo(() => (reel ? pickScenes(reel.shots) : []), [reel]);
+  const scenes = useMemo(() => (reel ? pickScenes(reel.shots, look.mode) : []), [reel, look.mode]);
 
   const loadLogo = (file?: File) => {
     if (!file) return;
@@ -254,7 +254,7 @@ export const ReelStudio: React.FC<Props> = ({ topic: initialTopic, script: initi
             Stock footage is off. Add a free <code>PIXABAY_API_KEY</code> to the <code>.env</code> file, then reload this page. You can also upload your own clips.
           </Notice>
         )}
-        {ready && setup?.footage && reel.mode !== 'animated' && reel.shots.some((s) => !s.clips.length) && (
+        {ready && setup?.footage && reel.shots.some((s) => visualOf(reel, s) === 'footage' && !s.clips.length) && (
           <Notice>
             Some shots have no footage.{' '}
             <button className="underline font-bold cursor-pointer" disabled={busy} onClick={() => run(() => api.fillFootage(reel.id))}>
@@ -269,17 +269,12 @@ export const ReelStudio: React.FC<Props> = ({ topic: initialTopic, script: initi
             <StylePicker value={look.mode} onChange={(mode) => setLook({ ...look, mode })} />
             <label className={`${label} mt-4`} htmlFor="reel-topic">Topic</label>
             <input id="reel-topic" className={input} value={topic} maxLength={200} onChange={(e) => setTopic(e.target.value)} placeholder="Why your cafe's reels get no views" />
-            <div className="mt-4 rounded-xl bg-[#FAF7F2] border border-[#EAE6DF] p-4">
+            {setup?.writer && <div className="mt-4 rounded-xl bg-[#FAF7F2] border border-[#EAE6DF] p-4">
               <label className={label} htmlFor="reel-notes">Details to include <span className="font-medium text-[#1A2B48]/70">(optional)</span></label>
-              <textarea id="reel-notes" className={input} rows={2} maxLength={2000} value={notes} disabled={setup?.writer === false} onChange={(e) => setNotes(e.target.value)} placeholder="Offer, prices, location, who it's for. Only facts you give here are used." />
-              <button className={`${secondary} mt-3 !text-sm !px-4 !py-2`} disabled={writing || !setup?.writer || topic.trim().length < 3} onClick={write}>
+              <textarea id="reel-notes" className={input} rows={2} maxLength={2000} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Offer, prices, location, who it's for. Only facts you give here are used." />
+              <button className={`${secondary} mt-3 !text-sm !px-4 !py-2`} disabled={writing || topic.trim().length < 3} onClick={write}>
                 {writing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Wand2 className="w-4 h-4" />} {writing ? 'Writing three versions' : ideas ? 'Write three more' : 'Write it for me'}
               </button>
-              {setup?.writer === false && (
-                <p className="text-xs text-[#1A2B48]/80 mt-2">
-                  To turn this on, add a free key from <a className="underline font-bold" href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer">Google AI Studio</a> to <code>GEMINI_API_KEY</code> in the <code>.env</code> file.
-                </p>
-              )}
               {ideas && (
                 <fieldset className="mt-4 space-y-2">
                   <legend className={label}>Pick an opening</legend>
@@ -292,7 +287,7 @@ export const ReelStudio: React.FC<Props> = ({ topic: initialTopic, script: initi
                   ))}
                 </fieldset>
               )}
-            </div>
+            </div>}
             <label className={`${label} mt-4`} htmlFor="reel-script">
               Script {setup?.writer ? <span className="font-medium text-[#1A2B48]/60">(optional, written for you if empty)</span> : null}
             </label>
@@ -379,8 +374,11 @@ export const ReelStudio: React.FC<Props> = ({ topic: initialTopic, script: initi
                   open={activeShot === shot.id}
                   disabled={busy || working}
                   canSearch={Boolean(setup?.footage)}
-                  autoScene={animated ? scenes[i]?.id : undefined}
-                  onScene={(scene) => run(() => api.patch(reel.id, { shots: [{ id: shot.id, line: shot.line, scene }] }))}
+                  busy={busy}
+                  visual={visualOf({ mode: look.mode }, shot)}
+                  autoScene={scenes[i]?.id}
+                  onChange={(patch) => run(() => api.patch(reel.id, { shots: [{ id: shot.id, line: shot.line, ...patch }] }))}
+                  onWiden={() => run(() => api.widen(reel.id, shot.id))}
                   onToggle={() => {
                     setActiveShot(activeShot === shot.id ? null : shot.id);
                     player.current?.seekTo(Math.round(shot.start * REEL_FPS) + 6);
@@ -440,19 +438,59 @@ const StylePicker: React.FC<{ value: ReelMode; onChange: (mode: ReelMode) => voi
   </fieldset>
 );
 
+const isWide = (c: Clip) => Boolean(c.width && c.height && c.width / c.height > 0.6);
+
+/** Shows the whole clip with the part that ends up in the reel. Drag on it, or use the slider. */
+const Framing: React.FC<{ clip: Clip; disabled: boolean; onSave: (x: number) => void }> = ({ clip, disabled, onSave }) => {
+  const [x, setX] = useState(clip.focusX ?? 0.5);
+  const box = useRef<HTMLDivElement>(null);
+  const ratio = clip.width! / clip.height!;
+  const kept = 9 / 16 / ratio;
+  const drag = (clientX: number) => {
+    const r = box.current!.getBoundingClientRect();
+    const next = Math.min(1, Math.max(0, ((clientX - r.left) / r.width - kept / 2) / (1 - kept)));
+    setX(next);
+    return next;
+  };
+  return (
+    <div className="w-72 max-w-full">
+      <div
+        ref={box}
+        className={`relative rounded-lg overflow-hidden bg-[#101014] touch-none select-none ${disabled ? 'opacity-60' : 'cursor-ew-resize'}`}
+        style={{ aspectRatio: ratio }}
+        onPointerDown={(e) => { if (disabled) return; e.currentTarget.setPointerCapture(e.pointerId); drag(e.clientX); }}
+        onPointerMove={(e) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) drag(e.clientX); }}
+        onPointerUp={(e) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) onSave(drag(e.clientX)); }}
+      >
+        <video src={`${clip.url}#t=1`} muted playsInline preload="metadata" className="absolute inset-0 w-full h-full object-cover pointer-events-none" />
+        <div className="absolute inset-y-0 border-2 border-white rounded-sm pointer-events-none" style={{ width: `${kept * 100}%`, left: `${x * (1 - kept) * 100}%`, boxShadow: '0 0 0 999px rgba(0,0,0,.55)' }} />
+      </div>
+      <input
+        type="range" min={0} max={1} step={0.02} value={x} disabled={disabled} aria-label="What stays in frame, from left to right" className="w-full mt-2 accent-[#1A2B48]"
+        onChange={(e) => setX(Number(e.target.value))}
+        onPointerUp={(e) => onSave(Number(e.currentTarget.value))}
+        onKeyUp={(e) => { if (e.key.startsWith('Arrow') || e.key === 'Home' || e.key === 'End') onSave(Number(e.currentTarget.value)); }}
+      />
+    </div>
+  );
+};
+
 const ShotRow: React.FC<{
   shot: Shot;
   open: boolean;
   disabled: boolean;
   canSearch: boolean;
-  /** The picture in use. Only set for animated reels. */
+  busy: boolean;
+  visual: ReelMode;
+  /** The picture chosen automatically. */
   autoScene?: SceneId;
-  onScene: (scene: SceneId | null) => void;
+  onChange: (patch: { scene?: SceneId | null; visual?: ReelMode; focus?: number[] }) => void;
+  onWiden: () => void;
   onToggle: () => void;
   onSave: (line: string, headline?: string) => void;
   onPick: (clipId: string) => void;
   onUpload: (file: File) => void;
-}> = ({ shot, open, disabled, canSearch, autoScene, onScene, onToggle, onSave, onPick, onUpload }) => {
+}> = ({ shot, open, disabled, canSearch, busy, visual, autoScene, onChange, onWiden, onToggle, onSave, onPick, onUpload }) => {
   const [line, setLine] = useState(shot.line);
   const [headline, setHeadline] = useState(shot.headline ?? '');
   const [query, setQuery] = useState(shot.searches[0] ?? '');
@@ -480,7 +518,7 @@ const ShotRow: React.FC<{
       <button className="w-full flex items-start gap-3 text-left cursor-pointer" onClick={onToggle} aria-expanded={open}>
         <span className="text-xs font-mono text-[#1A2B48]/50 w-10 shrink-0 pt-0.5">{shot.start.toFixed(1)}s</span>
         <span className="text-sm font-semibold text-[#1A2B48] flex-1">{shot.line}</span>
-        {!autoScene && !shot.clips.length && <span className="text-[11px] font-bold text-amber-800 bg-amber-100 rounded-full px-2 py-0.5 shrink-0">No footage</span>}
+        {visual === 'footage' && !shot.clips.length && <span className="text-[11px] font-bold text-amber-800 bg-amber-100 rounded-full px-2 py-0.5 shrink-0">No footage</span>}
       </button>
       {open && (
         <div className="mt-3 sm:ml-13 space-y-4">
@@ -499,16 +537,41 @@ const ShotRow: React.FC<{
               {disabled ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />} Save text
             </button>
           )}
-          {autoScene && shot.layout !== 'cta' && shot.layout !== 'stat' && shot.layout !== 'list' && (
+          <fieldset disabled={disabled}>
+            <legend className={label}>This shot shows</legend>
+            <div className="inline-flex rounded-lg border border-[#E0D9CC] overflow-hidden">
+              {STYLES.map((s) => (
+                <label key={s.id} className={`px-3 py-1.5 text-xs font-bold cursor-pointer focus-within:ring-2 focus-within:ring-inset focus-within:ring-[#FF8C73] ${visual === s.id ? 'bg-[#1A2B48] text-white' : 'bg-white text-[#1A2B48] hover:bg-[#FAF7F2]'}`}>
+                  <input type="radio" name={`visual-${shot.id}`} className="sr-only" checked={visual === s.id} onChange={() => onChange({ visual: s.id })} />
+                  {s.title}
+                </label>
+              ))}
+            </div>
+            {busy && <Loader2 className="inline w-4 h-4 animate-spin ml-3" aria-label="Updating" />}
+          </fieldset>
+          {visual === 'animated' && shot.layout !== 'cta' && shot.layout !== 'stat' && shot.layout !== 'list' && (
             <div>
               <label className={label} htmlFor={`scene-${shot.id}`}>Picture</label>
-              <select id={`scene-${shot.id}`} className={input} disabled={disabled} value={shot.scene ?? ''} onChange={(e) => onScene((e.target.value || null) as SceneId | null)}>
+              <select id={`scene-${shot.id}`} className={input} disabled={disabled} value={shot.scene ?? ''} onChange={(e) => onChange({ scene: (e.target.value || null) as SceneId | null })}>
                 <option value="">Automatic{shot.scene ? '' : ` (${SCENES.find((s) => s.id === autoScene)?.label})`}</option>
                 {SCENES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
               </select>
             </div>
           )}
-          {!autoScene && <div>
+          {visual === 'footage' && shot.clips.some((c) => isWide(c)) && (
+            <div>
+              <span className={label}>Framing</span>
+              <div className="flex flex-wrap gap-4">
+                {shot.clips.map((c, i) => isWide(c) && (
+                  <Framing key={c.id} clip={c} disabled={disabled} onSave={(x) => onChange({ focus: shot.clips.map((k, n) => (n === i ? x : k.focusX ?? 0.5)) })} />
+                ))}
+              </div>
+            </div>
+          )}
+          {visual === 'footage' && canSearch && shot.clips.some((c) => !(c.width && c.height) && c.source !== 'upload') && (
+            <button className={secondary} disabled={disabled} onClick={onWiden}>{busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null} Adjust framing</button>
+          )}
+          {visual === 'footage' && <div>
             <label className={label}>Footage</label>
             <div className="flex flex-wrap gap-2">
               {canSearch && (

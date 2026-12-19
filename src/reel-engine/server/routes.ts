@@ -10,7 +10,7 @@ import { SCENE_IDS } from '../scenes';
 import { dirs, getKey, MEDIA_DIR, UserError } from './env';
 import { fetchClipById, findCandidates, hasFootageKey, importUpload } from './footage';
 import { listTracks, resolveMusic } from './music';
-import { coverImage, createReel, deleteReel, duplicateReel, fail, fillMissingFootage, listReels, load, revoice, save, setClip } from './pipeline';
+import { coverImage, createReel, deleteReel, duplicateReel, fail, fillMissingFootage, listReels, load, revoice, save, setClip, widenClips } from './pipeline';
 import { renderReel } from './render';
 import { writeScripts } from './writer';
 
@@ -46,7 +46,7 @@ const CreateInput = z.object({
 const PatchInput = z.object({
   brand: BrandInput,
   ...Look,
-  shots: z.array(z.object({ id: z.string(), line: z.string().trim().min(1).max(200), headline: z.string().max(80).optional(), scene: z.enum(SCENE_IDS).nullable().optional() })),
+  shots: z.array(z.object({ id: z.string(), line: z.string().trim().min(1).max(200), headline: z.string().max(80).optional(), scene: z.enum(SCENE_IDS).nullable().optional(), visual: z.enum(['footage', 'animated']).optional(), focus: z.array(z.number().min(0).max(1)).max(4).optional() })),
 }).partial();
 
 type Handler = (req: Request, res: Response) => Promise<unknown> | unknown;
@@ -133,6 +133,8 @@ export function reelRoutes(port: number): Router {
       if (s.headline !== undefined) shot.headline = s.headline;
       // null goes back to choosing the picture automatically.
       if (s.scene !== undefined) shot.scene = s.scene ?? undefined;
+      if (s.visual) shot.visual = s.visual === (reel.mode ?? 'footage') ? undefined : s.visual;
+      if (s.focus) shot.clips = shot.clips.map((c, i) => ({ ...c, focusX: s.focus![i] ?? c.focusX }));
       const digits = (t: string) => t.replace(/\D/g, '');
       if (shot.stat && !digits(s.line).includes(digits(shot.stat.value))) {
         shot.layout = 'broll';
@@ -149,6 +151,16 @@ export function reelRoutes(port: number): Router {
         throw e;
       }
     }
+    // A shot switched to footage gets a clip straight away.
+    if (shots?.some((s) => s.visual === 'footage') && hasFootageKey()) {
+      reel.status = { stage: 'footage', progress: 0.5, message: 'Finding footage' };
+      try {
+        await fillMissingFootage(reel);
+      } catch (e) {
+        touched(reel);
+        throw e;
+      }
+    }
     res.json(touched(reel));
   }));
 
@@ -160,6 +172,13 @@ export function reelRoutes(port: number): Router {
     } finally {
       touched(reel);
     }
+    res.json(reel);
+  }));
+
+  router.post('/api/reels/:id/shots/:shot/widen', wrap(async (req, res) => {
+    const reel = getReel(req, true);
+    await widenClips(reel, req.params.shot);
+    save(reel);
     res.json(reel);
   }));
 

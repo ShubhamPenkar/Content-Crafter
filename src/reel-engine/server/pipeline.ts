@@ -1,10 +1,10 @@
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
-import { Brand, Clip, Reel, ReelMode, ReelSummary, Shot } from '../types';
+import { Brand, Clip, Reel, ReelMode, ReelSummary, Shot, visualOf } from '../types';
 import { dirs, UserError } from './env';
 import { grabFrame } from './ffmpeg';
-import { hasFootageKey, pickClips } from './footage';
+import { fetchClipById, hasFootageKey, pickClips } from './footage';
 import { ensureSfx, resolveMusic } from './music';
 import { createPlan } from './shotList';
 import { speak } from './voice';
@@ -55,14 +55,14 @@ export function listReels(): ReelSummary[] {
     .map((r) => ({
       id: r.id,
       title: r.title,
-      mode: r.mode ?? 'footage',
+      mode: new Set(r.shots.map((s) => visualOf(r, s))).size > 1 ? 'mixed' : r.shots[0] ? visualOf(r, r.shots[0]) : r.mode ?? 'footage',
       duration: r.duration,
       createdAt: r.createdAt,
       stage: r.status.stage,
       message: r.status.message,
       exportUrl: r.exportUrl,
       exportStale: r.exportStale,
-      cover: r.mode === 'animated' && r.duration > 0 ? { ...r, shots: r.shots.slice(0, 1).map((s) => ({ ...s, voiceUrl: undefined })), duration: r.shots[0].duration, musicUrl: undefined } : undefined,
+      cover: r.duration > 0 && visualOf(r, r.shots[0]) === 'animated' ? { ...r, shots: r.shots.slice(0, 1).map((s) => ({ ...s, voiceUrl: undefined })), duration: r.shots[0].duration, musicUrl: undefined } : undefined,
     }));
 }
 
@@ -226,10 +226,19 @@ export async function revoice(reel: Reel): Promise<void> {
   layout(reel);
 }
 
+const lacksFootage = (reel: Reel) => reel.shots.filter((s) => visualOf(reel, s) === 'footage' && !s.clips.length);
+
+/** Fetches wide versions of a shot's clips, for clips that were saved already cropped. */
+export async function widenClips(reel: Reel, shotId: string): Promise<void> {
+  const shot = reel.shots.find((s) => s.id === shotId);
+  if (!shot) throw new UserError('That shot no longer exists.');
+  shot.clips = await Promise.all(shot.clips.map(async (c) => ((c.width && c.height) || c.source === 'upload' ? c : { ...(await fetchClipById(c.id)), focusX: c.focusX })));
+}
+
 export async function fillMissingFootage(reel: Reel): Promise<void> {
   const used = usedClips(reel);
-  for (const shot of reel.shots) if (!shot.clips.length) await footShot(reel, shot, used);
-  const missing = reel.shots.filter((s) => !s.clips.length).length;
+  for (const shot of lacksFootage(reel)) await footShot(reel, shot, used);
+  const missing = lacksFootage(reel).length;
   reel.warnings = missing ? [`${missing} shot(s) have no footage. Search for or upload a clip.`] : [];
 }
 
@@ -237,5 +246,5 @@ export function setClip(reel: Reel, shotId: string, clip: Clip): void {
   const shot = reel.shots.find((s) => s.id === shotId);
   if (!shot) throw new UserError('That shot no longer exists.');
   shot.clips = [clip];
-  if (reel.shots.every((s) => s.clips.length)) reel.warnings = [];
+  if (!lacksFootage(reel).length) reel.warnings = [];
 }

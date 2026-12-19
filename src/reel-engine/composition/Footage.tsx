@@ -3,6 +3,11 @@ import { AbsoluteFill, interpolate, OffthreadVideo, Sequence, useCurrentFrame, u
 import { Clip, Shot } from '../types';
 
 type Move = 'zoom' | 'left' | 'up';
+/** Keeps text readable over bright footage. */
+const Scrim: React.FC = () => (
+  <AbsoluteFill style={{ background: 'linear-gradient(180deg, rgba(0,0,0,.34) 0%, rgba(0,0,0,0) 24%, rgba(0,0,0,0) 48%, rgba(0,0,0,.62) 100%)' }} />
+);
+
 const EASE = (p: number) => 1 - (1 - p) ** 4;
 
 const ClipLayer: React.FC<{ clip: Clip; src: string; frames: number; index: number; isFirst: boolean }> = ({ clip, src, frames, index, isFirst }) => {
@@ -28,8 +33,9 @@ const ClipLayer: React.FC<{ clip: Clip; src: string; frames: number; index: numb
         startFrom={Math.round(offset * fps)}
         playbackRate={speed}
         muted
-        style={{ width: '100%', height: '100%', objectFit: 'cover', filter: 'contrast(1.06) saturate(1.08)' }}
+        style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: `${(clip.focusX ?? 0.5) * 100}% 50%`, filter: 'contrast(1.06) saturate(1.08)' }}
       />
+      <Scrim />
     </AbsoluteFill>
   );
 };
@@ -71,20 +77,13 @@ export function toCuts(shots: Shot[], fps: number): Cut[] {
   });
 }
 
-export const Footage: React.FC<{ cuts: Cut[]; accent: string; resolve: (url: string) => string }> = ({ cuts, accent, resolve }) => (
-  <AbsoluteFill style={{ backgroundColor: '#000' }}>
-    {cuts.map((cut, i) => {
-      // Hold each clip briefly under the next one so sliding cuts never reveal black.
-      const tail = i < cuts.length - 1 ? 9 : 0;
-      return (
-        <Sequence key={cut.from} from={cut.from} durationInFrames={cut.frames + tail} premountFor={45}>
-          {cut.clip ? (
-            <ClipLayer clip={cut.clip} src={resolve(cut.clip.url)} frames={cut.frames + tail} index={i} isFirst={i === 0} />
-          ) : (
-            <Backdrop accent={accent} index={i} />
-          )}
-        </Sequence>
-      );
-    })}
-  </AbsoluteFill>
-);
+/** One cut. `index` varies the camera move, and the last cut of the reel has no tail. */
+export const FootageCut: React.FC<{ cut: Cut; index: number; isLast: boolean; accent: string; resolve: (url: string) => string }> = ({ cut, index, isLast, accent, resolve }) => {
+  // Hold each clip briefly under the next one so sliding cuts never reveal black.
+  const frames = cut.frames + (isLast ? 0 : 11);
+  return (
+    <Sequence from={cut.from} durationInFrames={frames} premountFor={45}>
+      {cut.clip ? <ClipLayer clip={cut.clip} src={resolve(cut.clip.url)} frames={frames} index={index} isFirst={index === 0} /> : <Backdrop accent={accent} index={index} />}
+    </Sequence>
+  );
+};

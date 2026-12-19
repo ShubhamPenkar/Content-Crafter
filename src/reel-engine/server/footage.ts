@@ -5,7 +5,7 @@ import { pipeline } from 'stream/promises';
 import { Readable } from 'stream';
 import { Clip, ClipCandidate } from '../types';
 import { dirs, getKey, UserError } from './env';
-import { conformClip } from './ffmpeg';
+import { ClipInfo, conformClip } from './ffmpeg';
 
 /** One stock clip, whichever site it came from. */
 interface StockVideo {
@@ -181,7 +181,11 @@ async function fetchClip(video: StockVideo): Promise<Clip> {
   const job = (async (): Promise<Clip> => {
     const file = path.join(dirs.clips, `${name}.mp4`);
     const meta = path.join(dirs.clips, `${name}.json`);
-    if (fs.existsSync(file) && fs.existsSync(meta)) return JSON.parse(fs.readFileSync(meta, 'utf-8'));
+    if (fs.existsSync(file) && fs.existsSync(meta)) {
+      const saved: Clip = JSON.parse(fs.readFileSync(meta, 'utf-8'));
+      // Older downloads were cropped for good, so those are fetched again.
+      if (saved.width && saved.height) return saved;
+    }
 
     const best = bestFile(video);
     if (!best || !providers[video.source].hosts.test(new URL(best.link).hostname)) throw new Error('No usable file for this clip');
@@ -192,9 +196,9 @@ async function fetchClip(video: StockVideo): Promise<Clip> {
       const res = await fetch(best.link);
       if (!res.ok || !res.body) throw new Error(`Clip download failed (HTTP ${res.status})`);
       await pipeline(Readable.fromWeb(res.body as any), fs.createWriteStream(tmp));
-      const durationSec = await conformClip(tmp, part);
+      const info = await conformClip(tmp, part);
       fs.renameSync(part, file);
-      const clip: Clip = { id: name, url: `/media/clips/${name}.mp4`, durationSec, source: video.source, credit: video.credit, creditUrl: video.pageUrl };
+      const clip: Clip = { id: name, url: `/media/clips/${name}.mp4`, ...info, source: video.source, credit: video.credit, creditUrl: video.pageUrl };
       fs.writeFileSync(meta, JSON.stringify(clip));
       return clip;
     } finally {
@@ -239,14 +243,14 @@ export async function pickClips(searches: string[], count: number, used: Set<str
 export async function importUpload(source: string): Promise<Clip> {
   const name = `upload-${crypto.randomUUID()}`;
   const file = path.join(dirs.clips, `${name}.mp4`);
-  let durationSec: number;
+  let info: ClipInfo;
   try {
-    durationSec = await conformClip(source, file, 20);
+    info = await conformClip(source, file, 20);
   } catch (e) {
     fs.rmSync(file, { force: true });
     if (e instanceof UserError) throw e;
     console.warn('[reels] upload rejected:', (e as Error).message);
     throw new UserError('That file could not be read as a video. Try an MP4 or MOV.');
   }
-  return { id: name, url: `/media/clips/${name}.mp4`, durationSec, source: 'upload' };
+  return { id: name, url: `/media/clips/${name}.mp4`, ...info, source: 'upload' };
 }

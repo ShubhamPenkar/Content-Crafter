@@ -92,7 +92,7 @@ export const Library: React.FC<{ openId?: string; onOpen: (id: string) => void; 
                 <span className="block px-3 pt-3">
                   <span className="text-sm font-bold text-[#1A2B48] line-clamp-2">{r.title}</span>
                   <span className="block text-xs text-[#1A2B48]/70 mt-1">
-                    {r.stage === 'error' ? 'Failed' : `${r.mode === 'animated' ? 'Animated' : 'Footage'} · ${Math.round(r.duration)}s`}
+                    {r.stage === 'error' ? 'Failed' : `${{ animated: 'Animated', footage: 'Footage', mixed: 'Mixed' }[r.mode]} · ${Math.round(r.duration)}s`}
                   </span>
                   <span className="block text-xs text-[#1A2B48]/70">{when(r.createdAt)}</span>
                 </span>

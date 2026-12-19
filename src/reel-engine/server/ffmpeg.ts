@@ -13,15 +13,24 @@ function run(bin: string, args: string[]): Promise<string> {
   });
 }
 
-/** Crops to 9:16, conforms to 30fps and adds frequent keyframes so preview scrubbing stays smooth. */
-export async function conformClip(input: string, output: string, maxSeconds = 10): Promise<number> {
+export interface ClipInfo {
+  durationSec: number;
+  width: number;
+  height: number;
+}
+
+/** Keeps the full width, so the framing can be changed later. Conforms to 30fps and adds frequent keyframes so preview scrubbing stays smooth. */
+export async function conformClip(input: string, output: string, maxSeconds = 10): Promise<ClipInfo> {
   await run(ffmpegPath(), [
     '-y', '-v', 'error', '-i', input, '-t', String(maxSeconds),
-    '-vf', 'scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920,fps=30,setsar=1',
-    '-an', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19', '-pix_fmt', 'yuv420p', '-g', '15',
+    '-vf', "scale=w='min(iw,2560)':h='min(ih,1920)':force_original_aspect_ratio=decrease:force_divisible_by=2:flags=lanczos,fps=30,setsar=1",
+    '-an', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p', '-g', '15',
     '-movflags', '+faststart', output,
   ]);
-  return probeDuration(output);
+  const size = await run(ffprobePath(), ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', output]);
+  const [width, height] = (size.match(/\d+/g) ?? []).map(Number);
+  if (!width || !height) throw new Error('Could not read the size of the clip');
+  return { durationSec: await probeDuration(output), width, height };
 }
 
 export async function probeDuration(file: string): Promise<number> {

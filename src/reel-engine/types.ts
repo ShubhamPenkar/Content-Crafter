@@ -25,6 +25,11 @@ export interface Clip {
   url: string;
   durationSec: number;
   source: 'pexels' | 'pixabay' | 'upload';
+  /** Missing on clips saved before framing could be changed; those are already cropped to 9:16. */
+  width?: number;
+  height?: number;
+  /** Which part of a wide clip stays in frame: 0 is the left edge, 1 the right. Default 0.5. */
+  focusX?: number;
   credit?: string;
   creditUrl?: string;
 }
@@ -51,7 +56,9 @@ export interface Shot {
   /** Stock footage queries, best first. */
   searches: string[];
   clips: Clip[];
-  /** Animated reels only. Chosen from the spoken line when missing. */
+  /** Overrides the reel's style for this shot. */
+  visual?: ReelMode;
+  /** Animated shots only. Chosen from the spoken line when missing. */
   scene?: SceneId;
   voiceUrl?: string;
   voiceHash?: string;
@@ -95,18 +102,20 @@ export interface Reel {
   createdAt: string;
 }
 
+export const visualOf = (reel: Pick<Reel, 'mode'>, shot: Shot): ReelMode => shot.visual ?? reel.mode ?? 'footage';
+
 /** What the library shows for each reel. */
 export interface ReelSummary {
   id: string;
   title: string;
-  mode: ReelMode;
+  mode: ReelMode | 'mixed';
   duration: number;
   createdAt: string;
   stage: ReelStage;
   message: string;
   exportUrl?: string;
   exportStale?: boolean;
-  /** Animated reels only: the first shot, enough to draw the cover. */
+  /** When the first shot is animated: that shot, enough to draw the cover. */
   cover?: Reel;
 }
 

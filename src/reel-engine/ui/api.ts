@@ -26,6 +26,7 @@ export const api = {
   fillFootage: (id: string) => call<Reel>(`/api/reels/${id}/footage`, json('POST')),
   export: (id: string) => call<Reel>(`/api/reels/${id}/export`, json('POST')),
   search: (q: string) => call<ClipCandidate[]>(`/api/reels/footage?q=${encodeURIComponent(q)}`),
+  widen: (id: string, shot: string) => call<Reel>(`/api/reels/${id}/shots/${shot}/widen`, json('POST')),
   useClip: (id: string, shot: string, clipId: string) => call<Reel>(`/api/reels/${id}/shots/${shot}/clip`, json('POST', { clipId })),
   upload: (id: string, shot: string, file: File) =>
     call<Reel>(`/api/reels/${id}/shots/${shot}/clip`, { method: 'PUT', headers: { 'Content-Type': 'application/octet-stream' }, body: file }),
