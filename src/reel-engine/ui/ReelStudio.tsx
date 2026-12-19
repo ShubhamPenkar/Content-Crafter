@@ -4,6 +4,7 @@ import { AlertTriangle, Check, Copy, Download, Film, LayoutGrid, Loader2, Plus, 
 import { ReelComposition, reelFrames } from '../composition/ReelComposition';
 import { pickScenes, SceneId, SCENES } from '../scenes';
 import { Brand, Clip, ClipCandidate, DEFAULT_BRAND, Reel, REEL_FPS, REEL_HEIGHT, REEL_WIDTH, ReelMode, ScriptIdea, Shot, visualOf, VOICES } from '../types';
+import { BrandFields, card, Choice, Field, input, label, Notice, PageHeader, primary, secondary } from '../../ui/kit';
 import { api, Setup } from './api';
 import { Library } from './Library';
 
@@ -16,15 +17,6 @@ interface Props {
   onReelChange: (id: string | undefined) => void;
   onBrandChange: (brand: Brand) => void;
 }
-
-const card = 'bg-white border border-[#EAE6DF] rounded-2xl p-5';
-const label = 'block text-xs font-bold text-[#1A2B48] mb-1.5';
-const input =
-  'w-full rounded-xl border border-[#E0D9CC] bg-white px-3 py-2 text-sm text-[#1A2B48] placeholder:text-[#1A2B48]/40 focus:outline-none focus:ring-2 focus:ring-[#FF8C73]/50 disabled:opacity-60';
-const primary =
-  'inline-flex items-center justify-center gap-2 rounded-xl bg-[#1A2B48] px-5 py-3 text-sm font-bold text-white hover:bg-[#253D66] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition-colors';
-const secondary =
-  'inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#E0D9CC] bg-white px-3 py-1.5 text-xs font-bold text-[#1A2B48] hover:bg-[#FAF7F2] disabled:opacity-50 cursor-pointer transition-colors';
 
 const siteName = (s: string) => (s === 'pixabay' ? 'Pixabay' : 'Pexels');
 const isWorking = (r: Reel | null) => Boolean(r && r.status.stage !== 'ready' && r.status.stage !== 'error');
@@ -149,21 +141,13 @@ export const ReelStudio: React.FC<Props> = ({ topic: initialTopic, script: initi
   const animated = look.mode === 'animated';
   const scenes = useMemo(() => (reel ? pickScenes(reel.shots, look.mode) : []), [reel, look.mode]);
 
-  const loadLogo = (file?: File) => {
-    if (!file) return;
-    if (file.size > 2_000_000) return setError('Logos can be up to 2 MB.');
-    const reader = new FileReader();
-    reader.onload = () => changeBrand({ logoUrl: String(reader.result) });
-    reader.readAsDataURL(file);
-  };
-
   const bar = (
-    <div className="flex items-center justify-between gap-3 mb-5">
-      <button className={`${secondary} !text-sm !px-4 !py-2`} onClick={() => setShowLibrary(!showLibrary)}>
+    <PageHeader title={showLibrary ? 'My reels' : 'Reels'}>
+      <button className={secondary} onClick={() => setShowLibrary(!showLibrary)}>
         {showLibrary ? <><X className="w-4 h-4" /> Close my reels</> : <><LayoutGrid className="w-4 h-4" /> My reels</>}
       </button>
-      <button className={`${secondary} !text-sm !px-4 !py-2`} onClick={startNew}><Plus className="w-4 h-4" /> New reel</button>
-    </div>
+      <button className={secondary} onClick={startNew}><Plus className="w-4 h-4" /> New reel</button>
+    </PageHeader>
   );
   if (showLibrary) {
     return (
@@ -189,8 +173,8 @@ export const ReelStudio: React.FC<Props> = ({ topic: initialTopic, script: initi
     {bar}
     <div className="grid grid-cols-1 lg:grid-cols-[minmax(280px,380px)_1fr] gap-6 items-start">
       {/* Preview */}
-      <div className="lg:sticky lg:top-24 space-y-4">
-        <div className="relative mx-auto w-full max-w-[380px] aspect-[9/16] rounded-[28px] overflow-hidden bg-[#101014] shadow-xl">
+      <div className="lg:sticky lg:top-8 space-y-4">
+        <div className="relative mx-auto w-full max-w-[380px] aspect-[9/16] rounded-2xl overflow-hidden bg-ink">
           {ready && inputProps ? (
             <Player
               ref={player}
@@ -227,7 +211,7 @@ export const ReelStudio: React.FC<Props> = ({ topic: initialTopic, script: initi
           <div className="max-w-[380px] mx-auto space-y-2">
             {reel.status.stage === 'rendering' ? (
               <div className={card}>
-                <p className="text-sm font-bold text-[#1A2B48]">{reel.status.message}</p>
+                <p className="text-sm font-bold text-ink">{reel.status.message}</p>
                 <Bar value={reel.status.progress} dark />
               </div>
             ) : (
@@ -265,23 +249,23 @@ export const ReelStudio: React.FC<Props> = ({ topic: initialTopic, script: initi
 
         {showForm ? (
           <section className={card}>
-            <h2 className="text-lg font-black text-[#1A2B48] mb-4">New reel</h2>
+            <h2 className="text-lg font-bold text-ink mb-4">New reel</h2>
             <StylePicker value={look.mode} onChange={(mode) => setLook({ ...look, mode })} />
             <label className={`${label} mt-4`} htmlFor="reel-topic">Topic</label>
             <input id="reel-topic" className={input} value={topic} maxLength={200} onChange={(e) => setTopic(e.target.value)} placeholder="Why your cafe's reels get no views" />
-            {setup?.writer && <div className="mt-4 rounded-xl bg-[#FAF7F2] border border-[#EAE6DF] p-4">
-              <label className={label} htmlFor="reel-notes">Details to include <span className="font-medium text-[#1A2B48]/70">(optional)</span></label>
+            {setup?.writer && <div className="mt-4 rounded-xl bg-wash border border-line p-4">
+              <label className={label} htmlFor="reel-notes">Details to include <span className="font-medium text-ink/70">(optional)</span></label>
               <textarea id="reel-notes" className={input} rows={2} maxLength={2000} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Offer, prices, location, who it's for. Only facts you give here are used." />
-              <button className={`${secondary} mt-3 !text-sm !px-4 !py-2`} disabled={writing || topic.trim().length < 3} onClick={write}>
+              <button className={`${secondary} mt-3`} disabled={writing || topic.trim().length < 3} onClick={write}>
                 {writing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Wand2 className="w-4 h-4" />} {writing ? 'Writing three versions' : ideas ? 'Write three more' : 'Write it for me'}
               </button>
               {ideas && (
                 <fieldset className="mt-4 space-y-2">
                   <legend className={label}>Pick an opening</legend>
                   {ideas.map((idea) => (
-                    <label key={idea.hook} className={`block rounded-xl border-2 p-3 cursor-pointer bg-white text-[#1A2B48] focus-within:ring-2 focus-within:ring-[#1A2B48]/40 ${script === idea.script ? 'border-[#1A2B48]' : 'border-[#E0D9CC]'}`}>
+                    <label key={idea.hook} className={`block rounded-xl border-2 p-3 cursor-pointer bg-white text-ink focus-within:ring-2 focus-within:ring-ink/40 ${script === idea.script ? 'border-ink' : 'border-line'}`}>
                       <input type="radio" name="script-idea" className="sr-only" checked={script === idea.script} onChange={() => setScript(idea.script)} />
-                      <span className="block text-xs text-[#1A2B48]/70">{idea.angle}</span>
+                      <span className="block text-xs text-ink/70">{idea.angle}</span>
                       <span className="block text-sm font-bold">{idea.hook}</span>
                     </label>
                   ))}
@@ -289,7 +273,7 @@ export const ReelStudio: React.FC<Props> = ({ topic: initialTopic, script: initi
               )}
             </div>}
             <label className={`${label} mt-4`} htmlFor="reel-script">
-              Script {setup?.writer ? <span className="font-medium text-[#1A2B48]/60">(optional, written for you if empty)</span> : null}
+              Script {setup?.writer ? <span className="font-medium text-ink/70">(optional, written for you if empty)</span> : null}
             </label>
             <textarea id="reel-script" className={`${input} min-h-36`} value={script} maxLength={3000} onChange={(e) => setScript(e.target.value)} placeholder="Short, spoken sentences. 60 to 90 words is ideal." />
             <div className="flex items-center gap-3 mt-4">
@@ -304,28 +288,18 @@ export const ReelStudio: React.FC<Props> = ({ topic: initialTopic, script: initi
         ) : (
           <div className={`${card} flex items-center justify-between gap-4`}>
             <div className="min-w-0">
-              <h2 className="text-lg font-black text-[#1A2B48] truncate">{reel?.title}</h2>
-              {ready && <p className="text-xs text-[#1A2B48]/60">{reel.duration.toFixed(0)} seconds · {reel.shots.length} shots</p>}
+              <h2 className="text-lg font-bold text-ink truncate">{reel?.title}</h2>
+              {ready && <p className="text-xs text-ink/70">{reel.duration.toFixed(0)} seconds · {reel.shots.length} shots</p>}
             </div>
             <button className={secondary} disabled={working} onClick={() => { setIdeas(null); setTopic(reel.topic); setScript(reel.shots.map((x) => x.line).join(' ') || script); setShowForm(true); }}><RefreshCw className="w-3.5 h-3.5" /> New version</button>
           </div>
         )}
 
         <section className={card}>
-          <h3 className="text-sm font-black text-[#1A2B48] mb-4">Brand and style</h3>
+          <h3 className="text-sm font-bold text-ink mb-4">Brand and style</h3>
           {!showForm && <div className="mb-4"><StylePicker value={look.mode} onChange={(mode) => setLook({ ...look, mode })} /></div>}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Field title="Brand name"><input className={input} value={brand.name} maxLength={40} onChange={(e) => changeBrand({ name: e.target.value })} /></Field>
-            <Field title="Handle"><input className={input} value={brand.handle} maxLength={40} onChange={(e) => changeBrand({ handle: e.target.value })} /></Field>
-            <Field title="Call to action"><input className={input} value={brand.cta} maxLength={40} onChange={(e) => changeBrand({ cta: e.target.value })} /></Field>
-            <Field title="Accent colour">
-              <input type="color" className="h-10 w-full rounded-xl border border-[#E0D9CC] bg-white p-1 cursor-pointer" value={brand.accent} onChange={(e) => changeBrand({ accent: e.target.value })} />
-            </Field>
-            <Field title="Font">
-              <select className={input} value={brand.font} onChange={(e) => changeBrand({ font: e.target.value as Brand['font'] })}>
-                <option>Montserrat</option><option>Anton</option><option>Poppins</option>
-              </select>
-            </Field>
+            <BrandFields brand={brand} onChange={changeBrand} onError={setError} />
             <Field title="Captions">
               <select className={input} value={look.captionStyle} onChange={(e) => setLook({ ...look, captionStyle: e.target.value })}>
                 <option value="pop">Bold pop</option><option value="box">Highlighted word</option><option value="clean">Clean subtitles</option>
@@ -337,23 +311,13 @@ export const ReelStudio: React.FC<Props> = ({ topic: initialTopic, script: initi
               </select>
             </Field>
             <Field title={`Voice speed: ${look.speed.toFixed(2)}×`}>
-              <input type="range" min={0.8} max={1.4} step={0.05} className="w-full mt-2 accent-[#1A2B48]" value={look.speed} onChange={(e) => setLook({ ...look, speed: Number(e.target.value) })} />
+              <input type="range" min={0.8} max={1.4} step={0.05} className="w-full mt-2 accent-ink" value={look.speed} onChange={(e) => setLook({ ...look, speed: Number(e.target.value) })} />
             </Field>
             <Field title="Music">
               <select className={input} value={look.music} onChange={(e) => setLook({ ...look, music: e.target.value })}>
                 <option value="upbeat">Upbeat</option><option value="lofi">Lo-fi</option><option value="none">None (add audio in Instagram)</option>
                 {setup?.tracks.map((t) => <option key={t} value={t}>{t}</option>)}
               </select>
-            </Field>
-            <Field title="Logo">
-              <div className="flex items-center gap-2">
-                {brand.logoUrl && <img src={brand.logoUrl} alt="Current logo" className="h-10 max-w-24 object-contain rounded-lg border border-[#EAE6DF] bg-white p-1" />}
-                <label className={secondary}>
-                  <Upload className="w-3.5 h-3.5" /> Upload
-                  <input type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" className="sr-only" onChange={(e) => loadLogo(e.target.files?.[0])} />
-                </label>
-                {brand.logoUrl && <button className={secondary} onClick={() => changeBrand({ logoUrl: '' })}>Remove</button>}
-              </div>
             </Field>
           </div>
           {ready && lookChanged && (
@@ -365,8 +329,8 @@ export const ReelStudio: React.FC<Props> = ({ topic: initialTopic, script: initi
 
         {ready && (
           <section className={card}>
-            <h3 className="text-sm font-black text-[#1A2B48] mb-3">Shots</h3>
-            <ul className="divide-y divide-[#F0EBE1]">
+            <h3 className="text-sm font-bold text-ink mb-3">Shots</h3>
+            <ul className="divide-y divide-line">
               {reel.shots.map((shot, i) => (
                 <ShotRow
                   key={`${shot.id}-${shot.voiceHash}`}
@@ -400,22 +364,8 @@ export const ReelStudio: React.FC<Props> = ({ topic: initialTopic, script: initi
 };
 
 const Bar: React.FC<{ value: number; dark?: boolean }> = ({ value, dark }) => (
-  <div className={`mt-3 h-1.5 w-full rounded-full overflow-hidden ${dark ? 'bg-[#EAE6DF]' : 'bg-white/20'}`} role="progressbar" aria-valuenow={Math.round(value * 100)} aria-valuemin={0} aria-valuemax={100}>
-    <div className="h-full rounded-full bg-[#FF8C73] transition-[width] duration-500" style={{ width: `${Math.max(3, value * 100)}%` }} />
-  </div>
-);
-
-const Notice: React.FC<{ tone?: 'error'; children: React.ReactNode }> = ({ tone, children }) => (
-  <div role={tone === 'error' ? 'alert' : 'status'} className={`flex gap-2.5 rounded-xl border p-3.5 text-sm ${tone === 'error' ? 'border-rose-200 bg-rose-50 text-rose-900' : 'border-amber-200 bg-amber-50 text-amber-900'}`}>
-    <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
-    <div className="min-w-0 break-words">{children}</div>
-  </div>
-);
-
-const Field: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
-  <div role="group" aria-label={title}>
-    <span className={label}>{title}</span>
-    {children}
+  <div className={`mt-3 h-1.5 w-full rounded-full overflow-hidden ${dark ? 'bg-line' : 'bg-white/20'}`} role="progressbar" aria-valuenow={Math.round(value * 100)} aria-valuemin={0} aria-valuemax={100}>
+    <div className="h-full rounded-full bg-coral transition-[width] duration-500" style={{ width: `${Math.max(3, value * 100)}%` }} />
   </div>
 );
 
@@ -428,10 +378,10 @@ const StylePicker: React.FC<{ value: ReelMode; onChange: (mode: ReelMode) => voi
     <legend className={label}>Reel style</legend>
     <div className="grid grid-cols-2 gap-3">
       {STYLES.map((s) => (
-        <label key={s.id} className={`flex items-start gap-3 rounded-xl border-2 p-3 cursor-pointer text-[#1A2B48] focus-within:ring-2 focus-within:ring-[#1A2B48]/40 ${value === s.id ? 'border-[#1A2B48] bg-[#FFF4F0]' : 'border-[#E0D9CC] bg-white'}`}>
+        <label key={s.id} className={`flex items-start gap-3 rounded-xl border-2 p-3 cursor-pointer text-ink focus-within:ring-2 focus-within:ring-ink/40 ${value === s.id ? 'border-ink bg-coral-soft' : 'border-line bg-white'}`}>
           <input type="radio" name="reel-style" className="sr-only" checked={value === s.id} onChange={() => onChange(s.id)} />
           <span className="shrink-0 mt-0.5">{s.icon}</span>
-          <span><span className="block text-sm font-bold">{s.title}</span><span className="block text-xs text-[#1A2B48]/70">{s.text}</span></span>
+          <span><span className="block text-sm font-bold">{s.title}</span><span className="block text-xs text-ink/70">{s.text}</span></span>
         </label>
       ))}
     </div>
@@ -456,7 +406,7 @@ const Framing: React.FC<{ clip: Clip; disabled: boolean; onSave: (x: number) => 
     <div className="w-72 max-w-full">
       <div
         ref={box}
-        className={`relative rounded-lg overflow-hidden bg-[#101014] touch-none select-none ${disabled ? 'opacity-60' : 'cursor-ew-resize'}`}
+        className={`relative rounded-lg overflow-hidden bg-ink touch-none select-none ${disabled ? 'opacity-60' : 'cursor-ew-resize'}`}
         style={{ aspectRatio: ratio }}
         onPointerDown={(e) => { if (disabled) return; e.currentTarget.setPointerCapture(e.pointerId); drag(e.clientX); }}
         onPointerMove={(e) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) drag(e.clientX); }}
@@ -466,7 +416,7 @@ const Framing: React.FC<{ clip: Clip; disabled: boolean; onSave: (x: number) => 
         <div className="absolute inset-y-0 border-2 border-white rounded-sm pointer-events-none" style={{ width: `${kept * 100}%`, left: `${x * (1 - kept) * 100}%`, boxShadow: '0 0 0 999px rgba(0,0,0,.55)' }} />
       </div>
       <input
-        type="range" min={0} max={1} step={0.02} value={x} disabled={disabled} aria-label="What stays in frame, from left to right" className="w-full mt-2 accent-[#1A2B48]"
+        type="range" min={0} max={1} step={0.02} value={x} disabled={disabled} aria-label="What stays in frame, from left to right" className="w-full mt-2 accent-ink"
         onChange={(e) => setX(Number(e.target.value))}
         onPointerUp={(e) => onSave(Number(e.currentTarget.value))}
         onKeyUp={(e) => { if (e.key.startsWith('Arrow') || e.key === 'Home' || e.key === 'End') onSave(Number(e.currentTarget.value)); }}
@@ -516,9 +466,9 @@ const ShotRow: React.FC<{
   return (
     <li className="py-3">
       <button className="w-full flex items-start gap-3 text-left cursor-pointer" onClick={onToggle} aria-expanded={open}>
-        <span className="text-xs font-mono text-[#1A2B48]/50 w-10 shrink-0 pt-0.5">{shot.start.toFixed(1)}s</span>
-        <span className="text-sm font-semibold text-[#1A2B48] flex-1">{shot.line}</span>
-        {visual === 'footage' && !shot.clips.length && <span className="text-[11px] font-bold text-amber-800 bg-amber-100 rounded-full px-2 py-0.5 shrink-0">No footage</span>}
+        <span className="text-xs font-mono text-ink/70 w-10 shrink-0 pt-0.5">{shot.start.toFixed(1)}s</span>
+        <span className="text-sm font-semibold text-ink flex-1">{shot.line}</span>
+        {visual === 'footage' && !shot.clips.length && <span className="text-xs font-bold text-amber-800 bg-amber-100 rounded-full px-2 py-0.5 shrink-0">No footage</span>}
       </button>
       {open && (
         <div className="mt-3 sm:ml-13 space-y-4">
@@ -539,14 +489,7 @@ const ShotRow: React.FC<{
           )}
           <fieldset disabled={disabled}>
             <legend className={label}>This shot shows</legend>
-            <div className="inline-flex rounded-lg border border-[#E0D9CC] overflow-hidden">
-              {STYLES.map((s) => (
-                <label key={s.id} className={`px-3 py-1.5 text-xs font-bold cursor-pointer focus-within:ring-2 focus-within:ring-inset focus-within:ring-[#FF8C73] ${visual === s.id ? 'bg-[#1A2B48] text-white' : 'bg-white text-[#1A2B48] hover:bg-[#FAF7F2]'}`}>
-                  <input type="radio" name={`visual-${shot.id}`} className="sr-only" checked={visual === s.id} onChange={() => onChange({ visual: s.id })} />
-                  {s.title}
-                </label>
-              ))}
-            </div>
+            <Choice name={`visual-${shot.id}`} value={visual} onChange={(v) => onChange({ visual: v })} options={STYLES.map((x) => ({ id: x.id, label: x.title }))} />
             {busy && <Loader2 className="inline w-4 h-4 animate-spin ml-3" aria-label="Updating" />}
           </fieldset>
           {visual === 'animated' && shot.layout !== 'cta' && shot.layout !== 'stat' && shot.layout !== 'list' && (
@@ -591,14 +534,14 @@ const ShotRow: React.FC<{
             {results && (
               <div className="mt-3">
                 <div className="flex justify-between items-center mb-2">
-                  <p className="text-xs text-[#1A2B48]/60">
+                  <p className="text-xs text-ink/70">
                     {results.length ? <>Videos from {[...new Set<string>(results.map((r) => r.id.split('-')[0]))].map((s, i) => <React.Fragment key={s}>{i ? ' and ' : ''}<a className="underline" href={`https://${s}.com`} target="_blank" rel="noreferrer">{siteName(s)}</a></React.Fragment>)}</> : 'No clips found. Try simpler words.'}
                   </p>
                   <button aria-label="Close results" className="cursor-pointer p-1" onClick={() => setResults(null)}><X className="w-4 h-4" /></button>
                 </div>
                 <div className="grid grid-cols-4 sm:grid-cols-6 gap-2 max-h-72 overflow-y-auto">
                   {results.map((r) => (
-                    <button key={r.id} disabled={disabled} onClick={() => onPick(r.id)} title={`${r.durationSec}s by ${r.credit}`} className="aspect-[9/16] rounded-lg overflow-hidden border-2 border-transparent hover:border-[#FF8C73] disabled:opacity-50 cursor-pointer">
+                    <button key={r.id} disabled={disabled} onClick={() => onPick(r.id)} title={`${r.durationSec}s by ${r.credit}`} className="aspect-[9/16] rounded-lg overflow-hidden border-2 border-transparent hover:border-coral disabled:opacity-50 cursor-pointer">
                       <img src={r.thumbnail} alt={`Clip by ${r.credit}`} loading="lazy" className="w-full h-full object-cover" />
                     </button>
                   ))}
@@ -606,7 +549,7 @@ const ShotRow: React.FC<{
               </div>
             )}
             {credit.length > 0 && (
-              <p className="text-[11px] text-[#1A2B48]/60 mt-2">
+              <p className="text-xs text-ink/70 mt-2">
                 Footage by {credit.map((c, i) => <React.Fragment key={c.id}>{i ? ', ' : ''}<a className="underline" href={c.creditUrl} target="_blank" rel="noreferrer">{c.credit} ({siteName(c.source)})</a></React.Fragment>)}
               </p>
             )}
@@ -623,12 +566,12 @@ const PostText: React.FC<{ reel: Reel }> = ({ reel }) => {
   return (
     <section className={card}>
       <div className="flex items-center justify-between mb-2">
-        <h3 className="text-sm font-black text-[#1A2B48]">Post caption</h3>
+        <h3 className="text-sm font-bold text-ink">Post caption</h3>
         <button className={secondary} onClick={() => navigator.clipboard.writeText(text).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); })}>
           {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />} {copied ? 'Copied' : 'Copy'}
         </button>
       </div>
-      <p className="text-sm text-[#1A2B48]/80 whitespace-pre-line">{text}</p>
+      <p className="text-sm text-ink/80 whitespace-pre-line">{text}</p>
     </section>
   );
 };

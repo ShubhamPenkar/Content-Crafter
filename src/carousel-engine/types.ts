@@ -1,4 +1,6 @@
 import { ReelBranding } from '../types';
+import type { SceneId } from '../reel-engine/scenes';
+import type { SceneBg } from '../reel-engine/composition/palette';
 
 export type CarouselSlideTemplate =
   | 'hook'
@@ -42,6 +44,13 @@ export interface CarouselSlide {
     secondaryColor?: string;
   };
   footerNote?: string;
+
+  /** The drawn picture. Chosen from the slide's words when missing. */
+  scene?: SceneId | 'none';
+  /** Background colour. Follows a set order when missing. */
+  bg?: SceneBg;
+  photoCredit?: string;
+  photoCreditUrl?: string;
 
   // Phase 11 Visual Intelligence
   visualDecision?: CarouselVisualDecision;

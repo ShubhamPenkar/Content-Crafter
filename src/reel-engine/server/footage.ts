@@ -29,7 +29,7 @@ interface Provider {
   byId(key: string, id: string): Promise<StockVideo | undefined>;
 }
 
-async function getJson(site: string, keyName: string, url: string, headers: Record<string, string> = {}): Promise<any> {
+export async function getJson(site: string, keyName: string, url: string, headers: Record<string, string> = {}): Promise<any> {
   const res = await fetch(url, { headers });
   // Pixabay answers 400 for a bad key, with the reason as plain text.
   const badKey = res.status === 401 || res.status === 403 || (res.status === 400 && /key/i.test(await res.clone().text()));

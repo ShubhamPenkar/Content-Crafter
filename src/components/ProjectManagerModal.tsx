@@ -76,19 +76,19 @@ export const ProjectManagerModal: React.FC<ProjectManagerModalProps> = ({
 
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-      <div className="bg-white border border-[#1A2B48]/10 rounded-2xl max-w-3xl w-full shadow-2xl max-h-[85vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      <div className="bg-white border border-ink/10 rounded-2xl max-w-3xl w-full shadow-lg max-h-[85vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
         {/* Modal Header */}
         <div className="p-6 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#1A2B48] text-white flex items-center justify-center font-bold shadow-xs">
-              <FolderKanban className="w-5 h-5 text-[#8FE3C0]" />
+            <div className="w-10 h-10 rounded-xl bg-ink text-white flex items-center justify-center font-bold shadow-xs">
+              <FolderKanban className="w-5 h-5 text-mint" />
             </div>
             <div>
-              <h2 className="text-lg font-black text-[#1A2B48] tracking-tight">
-                Project Workspace Manager
+              <h2 className="text-lg font-bold text-ink tracking-tight">
+                Projects
               </h2>
               <p className="text-xs text-slate-500">
-                {projects.length} Saved {projects.length === 1 ? 'Project' : 'Projects'} in local vault
+                {projects.length} {projects.length === 1 ? 'project' : 'projects'}
               </p>
             </div>
           </div>
@@ -97,9 +97,9 @@ export const ProjectManagerModal: React.FC<ProjectManagerModalProps> = ({
             {!isCreating && (
               <button
                 onClick={handleStartCreate}
-                className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#1A2B48] hover:bg-[#1A2B48]/90 text-white text-xs font-bold shadow-xs transition-all cursor-pointer"
+                className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-ink hover:bg-ink/90 text-white text-xs font-bold shadow-xs transition-all cursor-pointer"
               >
-                <Plus className="w-4 h-4 text-[#8FE3C0]" />
+                <Plus className="w-4 h-4 text-mint" />
                 <span>New Project</span>
               </button>
             )}
@@ -118,11 +118,11 @@ export const ProjectManagerModal: React.FC<ProjectManagerModalProps> = ({
           {isCreating && (
             <form
               onSubmit={handleConfirmCreate}
-              className="bg-slate-50 border-2 border-[#1A2B48]/20 rounded-2xl p-4 space-y-3"
+              className="bg-slate-50 border-2 border-ink/20 rounded-2xl p-4 space-y-3"
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-[#1A2B48] flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-[#FF8C73]" />
+                <span className="text-xs font-bold text-ink flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-coral-ink" />
                   Create New JodoCo Project
                 </span>
                 <button
@@ -135,7 +135,7 @@ export const ProjectManagerModal: React.FC<ProjectManagerModalProps> = ({
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                <label className="block text-xs font-bold text-slate-600 mb-1">
                   Project Title *
                 </label>
                 <input
@@ -144,12 +144,12 @@ export const ProjectManagerModal: React.FC<ProjectManagerModalProps> = ({
                   value={newProjectName}
                   onChange={(e) => setNewProjectName(e.target.value)}
                   placeholder="e.g., Summer Brand Launch"
-                  className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-[#1A2B48] focus:outline-none focus:ring-2 focus:ring-[#FF8C73]/50 focus:border-[#FF8C73]"
+                  className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-ink focus:outline-none focus:ring-2 focus:ring-coral/50 focus:border-coral"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                <label className="block text-xs font-bold text-slate-600 mb-1">
                   Initial Topic / Angle (Optional)
                 </label>
                 <input
@@ -157,7 +157,7 @@ export const ProjectManagerModal: React.FC<ProjectManagerModalProps> = ({
                   value={newProjectTopic}
                   onChange={(e) => setNewProjectTopic(e.target.value)}
                   placeholder="e.g., Why B2B Brands Need Founder-Led Reels"
-                  className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-[#1A2B48] focus:outline-none focus:ring-2 focus:ring-[#FF8C73]/50 focus:border-[#FF8C73]"
+                  className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-ink focus:outline-none focus:ring-2 focus:ring-coral/50 focus:border-coral"
                 />
               </div>
 
@@ -171,9 +171,9 @@ export const ProjectManagerModal: React.FC<ProjectManagerModalProps> = ({
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-1.5 rounded-lg bg-[#1A2B48] text-white text-xs font-bold shadow-xs hover:bg-[#1A2B48]/90 cursor-pointer"
+                  className="px-4 py-1.5 rounded-lg bg-ink text-white text-xs font-bold shadow-xs hover:bg-ink/90 cursor-pointer"
                 >
-                  Create & Launch Workspace
+                  Create project
                 </button>
               </div>
             </form>
@@ -191,7 +191,7 @@ export const ProjectManagerModal: React.FC<ProjectManagerModalProps> = ({
                   key={project.id}
                   className={`border rounded-2xl p-4 transition-all flex flex-col md:flex-row md:items-center justify-between gap-4 ${
                     isActive
-                      ? 'border-[#1A2B48] bg-slate-50/80 shadow-xs ring-1 ring-[#1A2B48]/10'
+                      ? 'border-ink bg-slate-50/80 shadow-xs ring-1 ring-ink/10'
                       : 'border-slate-200 hover:border-slate-300 bg-white'
                   }`}
                 >
@@ -199,11 +199,11 @@ export const ProjectManagerModal: React.FC<ProjectManagerModalProps> = ({
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
                       {isActive && (
-                        <span className="px-2 py-0.2 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#1A2B48] text-white">
-                          Active Workspace
+                        <span className="px-2 py-0.2 rounded-full text-xs font-bold bg-ink text-white">
+                          Open now
                         </span>
                       )}
-                      <span className="text-[10px] font-mono text-slate-400">
+                      <span className="text-xs font-mono text-slate-400">
                         v{project.schemaVersion || 1}
                       </span>
                     </div>
@@ -214,7 +214,7 @@ export const ProjectManagerModal: React.FC<ProjectManagerModalProps> = ({
                           type="text"
                           value={editNameValue}
                           onChange={(e) => setEditNameValue(e.target.value)}
-                          className="px-2 py-1 border border-[#1A2B48] rounded-lg text-xs font-bold text-[#1A2B48] focus:outline-none"
+                          className="px-2 py-1 border border-ink rounded-lg text-xs font-bold text-ink focus:outline-none"
                           autoFocus
                           onKeyDown={(e) => {
                             if (e.key === 'Enter') handleSaveRename(project.id);
@@ -223,7 +223,7 @@ export const ProjectManagerModal: React.FC<ProjectManagerModalProps> = ({
                         />
                         <button
                           onClick={() => handleSaveRename(project.id)}
-                          className="p-1 rounded-md bg-[#1A2B48] text-white hover:bg-black"
+                          className="p-1 rounded-md bg-ink text-white hover:bg-black"
                         >
                           <Check className="w-3.5 h-3.5" />
                         </button>
@@ -236,7 +236,7 @@ export const ProjectManagerModal: React.FC<ProjectManagerModalProps> = ({
                       </div>
                     ) : (
                       <div className="flex items-center gap-2">
-                        <h3 className="text-sm font-bold text-[#1A2B48] truncate">
+                        <h3 className="text-sm font-bold text-ink truncate">
                           {project.name}
                         </h3>
                         <button
@@ -254,14 +254,14 @@ export const ProjectManagerModal: React.FC<ProjectManagerModalProps> = ({
                     </p>
 
                     {/* Stats & Metadata */}
-                    <div className="flex flex-wrap items-center gap-3 mt-2 text-[11px] text-slate-400">
+                    <div className="flex flex-wrap items-center gap-3 mt-2 text-xs text-slate-400">
                       <span className="flex items-center gap-1 text-slate-600">
-                        <Film className="w-3.5 h-3.5 text-[#FF8C73]" />
+                        <Film className="w-3.5 h-3.5 text-coral-ink" />
                         {project.reelProject?.scenes?.length || 0} Scenes
                       </span>
                       <span>•</span>
                       <span className="flex items-center gap-1 text-slate-600">
-                        <Layers className="w-3.5 h-3.5 text-[#B8A7EA]" />
+                        <Layers className="w-3.5 h-3.5 text-lilac" />
                         {project.carouselProject?.slides?.length || 0} Slides
                       </span>
                       <span>•</span>
@@ -278,19 +278,19 @@ export const ProjectManagerModal: React.FC<ProjectManagerModalProps> = ({
                   <div className="flex items-center gap-2 shrink-0">
                     {isConfirmingDelete ? (
                       <div className="flex items-center gap-1.5 bg-red-50 p-1.5 rounded-xl border border-red-200">
-                        <span className="text-[11px] font-bold text-red-700">Delete?</span>
+                        <span className="text-xs font-bold text-red-700">Delete?</span>
                         <button
                           onClick={() => {
                             onDeleteProject(project.id);
                             setDeleteConfirmId(null);
                           }}
-                          className="px-2 py-1 bg-red-600 hover:bg-red-700 text-white rounded-lg text-[10px] font-bold"
+                          className="px-2 py-1 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-bold"
                         >
                           Confirm
                         </button>
                         <button
                           onClick={() => setDeleteConfirmId(null)}
-                          className="px-2 py-1 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg text-[10px] font-bold"
+                          className="px-2 py-1 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg text-xs font-bold"
                         >
                           Cancel
                         </button>
@@ -299,7 +299,7 @@ export const ProjectManagerModal: React.FC<ProjectManagerModalProps> = ({
                       <>
                         <button
                           onClick={() => onDuplicateProject(project.id)}
-                          className="p-2 text-slate-400 hover:text-[#1A2B48] hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
+                          className="p-2 text-slate-400 hover:text-ink hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
                           title="Duplicate Project"
                         >
                           <Copy className="w-4 h-4" />
@@ -326,10 +326,10 @@ export const ProjectManagerModal: React.FC<ProjectManagerModalProps> = ({
                               onSelectProject(project.id);
                               onClose();
                             }}
-                            className="flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-[#1A2B48] text-white text-xs font-bold hover:bg-[#1A2B48]/90 transition-all cursor-pointer"
+                            className="flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-ink text-white text-xs font-bold hover:bg-ink/90 transition-all cursor-pointer"
                           >
                             <span>Open</span>
-                            <ArrowRight className="w-3.5 h-3.5 text-[#8FE3C0]" />
+                            <ArrowRight className="w-3.5 h-3.5 text-mint" />
                           </button>
                         )}
                       </>
@@ -343,7 +343,7 @@ export const ProjectManagerModal: React.FC<ProjectManagerModalProps> = ({
 
         {/* Modal Footer */}
         <div className="p-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400">
-          <span>All projects persist automatically in your local browser workspace storage.</span>
+          <span>Projects are saved automatically in this browser.</span>
           <button
             onClick={onClose}
             className="px-4 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold hover:bg-slate-50 cursor-pointer"

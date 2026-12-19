@@ -19,7 +19,7 @@ function wipe(kind: number, p: number): React.CSSProperties {
   return { clipPath: `polygon(0 0, ${p * 140}% 0, ${p * 140 - 40}% 100%, 0 100%)` };
 }
 
-const Backdrop: React.FC<{ kind: number; color: string; mark: string }> = ({ kind, color, mark }) => {
+export const Backdrop: React.FC<{ kind: number; color: string; mark: string }> = ({ kind, color, mark }) => {
   const f = useCurrentFrame();
   return (
     <AbsoluteFill style={{ backgroundColor: color }}>

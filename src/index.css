@@ -1,8 +1,31 @@
 @import "tailwindcss";
 
+@theme {
+  --color-ink: #1e1b3a;
+  --color-ink-soft: #37335e;
+  --color-canvas: #efecf9;
+  --color-wash: #f8f6fd;
+  --color-line: #dcd7eb;
+  --color-coral: #ff8c73;
+  --color-coral-hover: #ff7a5c;
+  --color-coral-soft: #ffe8e1;
+  --color-coral-ink: #b83c24;
+  --color-mint: #8fe3c0;
+  --color-mint-soft: #dcf5ea;
+  --color-lilac: #b8a7ea;
+  --color-lilac-soft: #e6dffa;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, 'Segoe UI', sans-serif;
+  --font-heading: 'Outfit', -apple-system, 'Segoe UI', sans-serif;
+}
+
 @layer base {
   body {
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
   }
 
   h1, h2, h3, .font-heading {
@@ -40,13 +63,19 @@
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #F4EFE6;
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #D8D0C0;
+  background: #c9c0e2;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #BDB4A0;
+  background: #a99bd3;
 }
 
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    transition-duration: 0.01ms !important;
+  }
+}

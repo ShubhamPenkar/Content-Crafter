@@ -21,9 +21,22 @@ The code is in `src/reel-engine`:
 | Script to shots | `server/shotList.ts` | Uses Gemini if a key is set. Otherwise your script is cut into shots. |
 | Voiceover | `server/voice.ts` | Kokoro-82M, runs locally. Downloads about 90 MB on first use. |
 | Footage | `server/footage.ts` | Pixabay, Pexels, or your own uploads. |
-| Animated pictures | `scenes.ts`, `composition/Art.tsx` | Used instead of footage in Animated reels. Chosen from the spoken words and coloured from the brand accent. |
+| Animated pictures | `scenes.ts`, `composition/Art.tsx` | Chosen from the spoken words and coloured from the brand accent. Each shot can use footage or an animated picture. |
 | Music | `server/music.ts` | Generated tracks. Add your own files to `media/music`. |
 | Video | `composition/` | The same React code draws the preview and the MP4. |
+
+## How carousels are made
+
+The code is in `src/carousel-engine`. No AI key is needed.
+
+| Step | File | Notes |
+| --- | --- | --- |
+| Text to slides | `slides.ts` | A blank line starts a new slide. Lines starting with `-` become a list. |
+| Drawing | `SlideView.tsx` | 1080 x 1350. The same React code draws the preview and the PNG. Long text shrinks to fit. |
+| Pictures | `server.ts` | The reel illustrations, Pixabay photos, or your own uploads. |
+| Downloads | `api.ts` | A zip of PNGs for Instagram, a PDF for LinkedIn, or one slide. |
+
+Projects, brand settings and carousels are saved in the browser, so each person has their own.
 
 Generated files are kept in `media/`, which is not committed.
 

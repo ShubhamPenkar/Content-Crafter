@@ -1,5 +1,5 @@
 import crypto from 'crypto';
-import express, { NextFunction, Request, Response, Router } from 'express';
+import express, { Request, Router } from 'express';
 import fs from 'fs';
 import path from 'path';
 import { pipeline } from 'stream/promises';
@@ -11,20 +11,14 @@ import { dirs, getKey, MEDIA_DIR, UserError } from './env';
 import { fetchClipById, findCandidates, hasFootageKey, importUpload } from './footage';
 import { listTracks, resolveMusic } from './music';
 import { coverImage, createReel, deleteReel, duplicateReel, fail, fillMissingFootage, listReels, load, revoice, save, setClip, widenClips } from './pipeline';
+import { carouselRoutes } from '../../carousel-engine/server';
+import { BrandInput, wrap } from './http';
 import { renderReel } from './render';
 import { writeScripts } from './writer';
 
 const renderQueue = new PQueue({ concurrency: 1 });
 const MAX_UPLOAD = 300 * 1024 * 1024;
 
-const BrandInput = z.object({
-  name: z.string().trim().min(1).max(40),
-  handle: z.string().trim().max(40),
-  logoUrl: z.string().max(3_000_000).regex(/^(\/(?!\/)|data:image\/|$)/, 'Upload the logo instead of linking to it'),
-  accent: z.string().regex(/^#[0-9a-fA-F]{6}$/),
-  font: z.enum(['Montserrat', 'Anton', 'Poppins']),
-  cta: z.string().trim().max(40),
-});
 const Look = {
   mode: z.enum(['footage', 'animated']),
   voice: z.enum(VOICES.map((v) => v.id) as [string, ...string[]]),
@@ -49,19 +43,6 @@ const PatchInput = z.object({
   shots: z.array(z.object({ id: z.string(), line: z.string().trim().min(1).max(200), headline: z.string().max(80).optional(), scene: z.enum(SCENE_IDS).nullable().optional(), visual: z.enum(['footage', 'animated']).optional(), focus: z.array(z.number().min(0).max(1)).max(4).optional() })),
 }).partial();
 
-type Handler = (req: Request, res: Response) => Promise<unknown> | unknown;
-const wrap = (fn: Handler) => async (req: Request, res: Response, _next: NextFunction) => {
-  try {
-    await fn(req, res);
-  } catch (e) {
-    if (res.headersSent) return;
-    if (e instanceof z.ZodError) return res.status(400).json({ error: e.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ') });
-    if (e instanceof UserError) return res.status(400).json({ error: e.message });
-    console.error('[reels]', e);
-    res.status(500).json({ error: e instanceof Error ? e.message : 'Something went wrong' });
-  }
-};
-
 function getReel(req: Request, mustBeIdle = false): Reel {
   const reel = load(req.params.id);
   if (!reel) throw new UserError('Reel not found.');
@@ -81,11 +62,13 @@ function touched(reel: Reel): Reel {
 export function reelRoutes(port: number): Router {
   const router = express.Router();
   // Only the output folders are public. The rest of media/ (reel data, models) is not.
-  for (const d of ['clips', 'voice', 'music', 'generated', 'exports']) {
+  for (const d of ['clips', 'voice', 'music', 'generated', 'exports', 'photos']) {
     router.use(`/media/${d}`, express.static(path.join(MEDIA_DIR, d), { setHeaders: (res) => res.setHeader('Access-Control-Allow-Origin', '*') }));
   }
   // Stops Vite's dev server from serving the private ones out of the project folder.
   router.use('/media', (_req, res) => void res.sendStatus(404));
+
+  carouselRoutes(router, port);
 
   router.get('/api/reels/setup', wrap((_req, res) => {
     res.json({ footage: hasFootageKey(), writer: Boolean(getKey('GEMINI_API_KEY')), tracks: listTracks() });

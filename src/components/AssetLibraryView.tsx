@@ -215,13 +215,13 @@ export const AssetLibraryView: React.FC<AssetLibraryViewProps> = ({
   const getTypeIcon = (type: AssetType) => {
     switch (type) {
       case 'image':
-        return <ImageIcon className="w-4 h-4 text-[#FF8C73]" />;
+        return <ImageIcon className="w-4 h-4 text-coral-ink" />;
       case 'video':
-        return <VideoIcon className="w-4 h-4 text-[#8FE3C0]" />;
+        return <VideoIcon className="w-4 h-4 text-mint" />;
       case 'audio':
-        return <Music className="w-4 h-4 text-[#B8A7EA]" />;
+        return <Music className="w-4 h-4 text-lilac" />;
       case 'logo':
-        return <Shield className="w-4 h-4 text-[#FF8C73]" />;
+        return <Shield className="w-4 h-4 text-coral-ink" />;
       default:
         return <Tag className="w-4 h-4 text-slate-400" />;
     }
@@ -231,21 +231,21 @@ export const AssetLibraryView: React.FC<AssetLibraryViewProps> = ({
     switch (status) {
       case 'approved':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-bold">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold">
             <CheckCircle2 className="w-3 h-3 text-emerald-600" />
             Approved
           </span>
         );
       case 'rejected':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-50 border border-rose-200 text-rose-800 text-[10px] font-bold">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold">
             <XCircle className="w-3 h-3 text-rose-600" />
             Rejected
           </span>
         );
       case 'archived':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-slate-700 text-[10px] font-bold">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold">
             <Archive className="w-3 h-3 text-slate-500" />
             Archived
           </span>
@@ -253,7 +253,7 @@ export const AssetLibraryView: React.FC<AssetLibraryViewProps> = ({
       case 'reviewing':
       default:
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-amber-900 text-[10px] font-bold">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold">
             <Clock className="w-3 h-3 text-amber-600" />
             Reviewing
           </span>
@@ -268,19 +268,19 @@ export const AssetLibraryView: React.FC<AssetLibraryViewProps> = ({
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       {/* Header & Stats Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white border border-[#EAE6DF] rounded-3xl p-6 shadow-xs">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white border border-line rounded-2xl p-6 shadow-xs">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold tracking-wider uppercase bg-[#1A2B48]/5 text-[#1A2B48]">
-              AI Asset & Visual Pipeline
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-ink/5 text-ink">
+              Classic reel
             </span>
-            <span className="text-xs text-slate-400">• {assets.length} Total Registered Assets</span>
+            <span className="text-xs text-slate-400">{assets.length} assets</span>
           </div>
-          <h1 className="text-2xl font-black text-[#1A2B48] tracking-tight font-heading">
-            Asset Library & Pipeline
+          <h1 className="text-2xl font-bold text-ink tracking-tight font-heading">
+            Asset library
           </h1>
           <p className="text-sm text-slate-500 mt-1 max-w-2xl">
-            Manage the full production lifecycle of generated visuals, brand logos, b-roll, and SFX with versioning and quality approval.
+            Pictures, clips and sounds for the classic reel. For new reels and carousels, upload straight into the shot or slide.
           </p>
         </div>
 
@@ -296,9 +296,9 @@ export const AssetLibraryView: React.FC<AssetLibraryViewProps> = ({
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1A2B48] text-white text-sm font-bold shadow-xs hover:bg-[#253D66] transition-all cursor-pointer"
+            className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-ink text-white text-sm font-bold shadow-xs hover:bg-ink-soft transition-all cursor-pointer"
           >
-            <Upload className="w-4 h-4 text-[#8FE3C0]" />
+            <Upload className="w-4 h-4 text-mint" />
             <span>Upload Media</span>
           </button>
         </div>
@@ -317,19 +317,19 @@ export const AssetLibraryView: React.FC<AssetLibraryViewProps> = ({
           handleFileUpload(e.dataTransfer.files);
         }}
         onClick={() => fileInputRef.current?.click()}
-        className={`border-2 border-dashed rounded-3xl p-6 text-center transition-all cursor-pointer ${
+        className={`border-2 border-dashed rounded-2xl p-6 text-center transition-all cursor-pointer ${
           isDragging
-            ? 'border-[#FF8C73] bg-[#FF8C73]/5 scale-[0.99]'
-            : 'border-slate-200 hover:border-[#1A2B48]/30 bg-white/60 hover:bg-white'
+            ? 'border-coral bg-coral/5 scale-[0.99]'
+            : 'border-slate-200 hover:border-ink/30 bg-white/60 hover:bg-white'
         }`}
       >
-        <div className="w-10 h-10 mx-auto rounded-full bg-[#FAF8F5] border border-[#EAE6DF] flex items-center justify-center text-[#1A2B48] mb-2">
-          <Upload className="w-4 h-4 text-[#FF8C73]" />
+        <div className="w-10 h-10 mx-auto rounded-full bg-wash border border-line flex items-center justify-center text-ink mb-2">
+          <Upload className="w-4 h-4 text-coral-ink" />
         </div>
-        <p className="text-xs font-bold text-[#1A2B48]">
+        <p className="text-xs font-bold text-ink">
           Drop footage, graphics, audio, or logos here to ingest
         </p>
-        <p className="text-[11px] text-slate-400 mt-0.5 font-mono">
+        <p className="text-xs text-slate-400 mt-0.5 font-mono">
           Auto-tags dimensions, formats, duration, and assigns initial version
         </p>
       </div>
@@ -338,7 +338,7 @@ export const AssetLibraryView: React.FC<AssetLibraryViewProps> = ({
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
         {(
           [
-            { id: 'all', label: 'All Lifecycle', count: assets.length, icon: Layers, color: 'text-slate-700' },
+            { id: 'all', label: 'All', count: assets.length, icon: Layers, color: 'text-slate-700' },
             { id: 'reviewing', label: 'Reviewing', count: countByStatus('reviewing'), icon: Clock, color: 'text-amber-600' },
             { id: 'approved', label: 'Approved', count: countByStatus('approved'), icon: CheckCircle2, color: 'text-emerald-600' },
             { id: 'rejected', label: 'Rejected', count: countByStatus('rejected'), icon: XCircle, color: 'text-rose-600' },
@@ -354,8 +354,8 @@ export const AssetLibraryView: React.FC<AssetLibraryViewProps> = ({
               onClick={() => setFilterStatus(st.id)}
               className={`p-3 rounded-2xl border text-left transition-all cursor-pointer flex items-center justify-between ${
                 isSelected
-                  ? 'bg-[#1A2B48] border-[#1A2B48] text-white shadow-xs'
-                  : 'bg-white border-[#EAE6DF] hover:bg-[#FAF8F5] text-[#1A2B48]'
+                  ? 'bg-ink border-ink text-white shadow-xs'
+                  : 'bg-white border-line hover:bg-wash text-ink'
               }`}
             >
               <div className="flex items-center gap-2">
@@ -363,7 +363,7 @@ export const AssetLibraryView: React.FC<AssetLibraryViewProps> = ({
                 <span className="text-xs font-bold">{st.label}</span>
               </div>
               <span
-                className={`px-2 py-0.5 rounded-full text-[11px] font-mono font-bold ${
+                className={`px-2 py-0.5 rounded-full text-xs font-mono font-bold ${
                   isSelected ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
                 }`}
               >
@@ -377,7 +377,7 @@ export const AssetLibraryView: React.FC<AssetLibraryViewProps> = ({
       {/* Secondary Filter & Search Bar */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
         {/* Type Filters */}
-        <div className="flex flex-wrap items-center gap-1.5 p-1 bg-white border border-[#EAE6DF] rounded-2xl w-full sm:w-auto">
+        <div className="flex flex-wrap items-center gap-1.5 p-1 bg-white border border-line rounded-2xl w-full sm:w-auto">
           {(
             [
               { id: 'all', label: 'All Media', count: assets.length },
@@ -393,13 +393,13 @@ export const AssetLibraryView: React.FC<AssetLibraryViewProps> = ({
               onClick={() => setFilterType(filter.id)}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
                 filterType === filter.id
-                  ? 'bg-[#1A2B48] text-white shadow-2xs'
-                  : 'text-slate-600 hover:text-[#1A2B48] hover:bg-slate-100'
+                  ? 'bg-ink text-white shadow-2xs'
+                  : 'text-slate-600 hover:text-ink hover:bg-slate-100'
               }`}
             >
               <span>{filter.label}</span>
               <span
-                className={`px-1.5 py-0.2 rounded-full text-[10px] ${
+                className={`px-1.5 py-0.2 rounded-full text-xs ${
                   filterType === filter.id ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'
                 }`}
               >
@@ -417,18 +417,18 @@ export const AssetLibraryView: React.FC<AssetLibraryViewProps> = ({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search prompt, tags, scene..."
-            className="w-full pl-9 pr-4 py-2 bg-white border border-[#EAE6DF] rounded-2xl text-xs text-[#1A2B48] placeholder-slate-400 focus:outline-hidden focus:border-[#FF8C73]"
+            className="w-full pl-9 pr-4 py-2 bg-white border border-line rounded-2xl text-xs text-ink placeholder-slate-400 focus:outline-hidden focus:border-coral"
           />
         </div>
       </div>
 
       {/* Asset Grid */}
       {filteredAssets.length === 0 ? (
-        <div className="bg-white border border-[#EAE6DF] rounded-3xl p-12 text-center">
+        <div className="bg-white border border-line rounded-2xl p-12 text-center">
           <div className="w-12 h-12 mx-auto rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mb-3">
             <Filter className="w-5 h-5" />
           </div>
-          <h3 className="text-base font-bold text-[#1A2B48] font-heading">No matching assets found</h3>
+          <h3 className="text-base font-bold text-ink font-heading">No matching assets found</h3>
           <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
             Try adjusting your search or filter criteria, or generate new visual assets from the Reel Storyboard.
           </p>
@@ -440,12 +440,12 @@ export const AssetLibraryView: React.FC<AssetLibraryViewProps> = ({
             return (
               <div
                 key={asset.id}
-                className={`group bg-white border rounded-3xl overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col justify-between ${
+                className={`group bg-white border rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col justify-between ${
                   currentStatus === 'rejected'
                     ? 'border-rose-200 bg-rose-50/10'
                     : currentStatus === 'approved'
                     ? 'border-emerald-200'
-                    : 'border-[#EAE6DF]'
+                    : 'border-line'
                 }`}
               >
                 {/* Thumbnail / Preview Area */}
@@ -459,8 +459,8 @@ export const AssetLibraryView: React.FC<AssetLibraryViewProps> = ({
                       />
                     ) : (
                       <div className="text-center p-4">
-                        <Shield className="w-8 h-8 text-[#FF8C73] mx-auto mb-1" />
-                        <span className="text-[11px] font-bold text-slate-600">Brand Vector</span>
+                        <Shield className="w-8 h-8 text-coral-ink mx-auto mb-1" />
+                        <span className="text-xs font-bold text-slate-600">Brand Vector</span>
                       </div>
                     )
                   ) : asset.type === 'video' ? (
@@ -476,11 +476,11 @@ export const AssetLibraryView: React.FC<AssetLibraryViewProps> = ({
                       }}
                     />
                   ) : asset.type === 'audio' ? (
-                    <div className="flex flex-col items-center justify-center gap-2 p-4 text-[#1A2B48]">
+                    <div className="flex flex-col items-center justify-center gap-2 p-4 text-ink">
                       <button
                         type="button"
                         onClick={() => handleToggleAudio(asset)}
-                        className="w-10 h-10 rounded-full bg-[#1A2B48] text-white flex items-center justify-center shadow-xs hover:scale-105 transition-transform cursor-pointer"
+                        className="w-10 h-10 rounded-full bg-ink text-white flex items-center justify-center shadow-xs hover:scale-105 transition-transform cursor-pointer"
                       >
                         {playingAudioId === asset.id ? (
                           <Pause className="w-4 h-4" />
@@ -488,7 +488,7 @@ export const AssetLibraryView: React.FC<AssetLibraryViewProps> = ({
                           <Play className="w-4 h-4 ml-0.5" />
                         )}
                       </button>
-                      <span className="text-[11px] font-bold text-slate-500">
+                      <span className="text-xs font-bold text-slate-500">
                         {asset.duration ? `${asset.duration}s Audio` : 'Audio Track'}
                       </span>
                     </div>
@@ -498,21 +498,21 @@ export const AssetLibraryView: React.FC<AssetLibraryViewProps> = ({
 
                   {/* Top Floating Badges */}
                   <div className="absolute top-2 left-2 flex flex-wrap items-center gap-1">
-                    <span className="px-2 py-0.5 rounded-md bg-black/75 backdrop-blur-xs text-white text-[10px] font-mono font-bold">
+                    <span className="px-2 py-0.5 rounded-md bg-black/75 backdrop-blur-xs text-white text-xs font-mono font-bold">
                       v{asset.version || 1}
                     </span>
                     {asset.sceneId && (
-                      <span className="px-2 py-0.5 rounded-md bg-[#FF8C73] text-white text-[10px] font-bold">
+                      <span className="px-2 py-0.5 rounded-md bg-coral text-ink text-xs font-bold">
                         Scene {asset.sceneId}
                       </span>
                     )}
                     {asset.carouselSlideId && (
-                      <span className="px-2 py-0.5 rounded-md bg-[#B8A7EA] text-[#1A2B48] text-[10px] font-bold">
+                      <span className="px-2 py-0.5 rounded-md bg-lilac text-ink text-xs font-bold">
                         Slide {asset.carouselSlideId}
                       </span>
                     )}
                     {asset.targetMedium === 'carousel' && !asset.carouselSlideId && (
-                      <span className="px-2 py-0.5 rounded-md bg-[#8FE3C0] text-[#1A2B48] text-[10px] font-bold">
+                      <span className="px-2 py-0.5 rounded-md bg-mint text-ink text-xs font-bold">
                         Carousel 4:5
                       </span>
                     )}
@@ -530,7 +530,7 @@ export const AssetLibraryView: React.FC<AssetLibraryViewProps> = ({
 
                   {/* Bottom Technical Indicators */}
                   {(asset.dimensions || asset.duration) && (
-                    <div className="absolute bottom-2 right-2 px-1.5 py-0.5 rounded-md bg-black/75 backdrop-blur-xs text-white text-[10px] font-mono">
+                    <div className="absolute bottom-2 right-2 px-1.5 py-0.5 rounded-md bg-black/75 backdrop-blur-xs text-white text-xs font-mono">
                       {asset.dimensions && `${asset.dimensions.width}×${asset.dimensions.height}`}
                       {asset.duration && ` • ${asset.duration}s`}
                     </div>
@@ -542,7 +542,7 @@ export const AssetLibraryView: React.FC<AssetLibraryViewProps> = ({
                   <div>
                     <div className="flex items-start justify-between gap-2 mb-1">
                       <h4
-                        className="text-xs font-bold text-[#1A2B48] truncate font-heading"
+                        className="text-xs font-bold text-ink truncate font-heading"
                         title={asset.name}
                       >
                         {asset.name}
@@ -550,27 +550,27 @@ export const AssetLibraryView: React.FC<AssetLibraryViewProps> = ({
                       {getStatusBadge(currentStatus)}
                     </div>
 
-                    <div className="flex items-center justify-between text-[11px] text-slate-400 mb-2 font-mono">
+                    <div className="flex items-center justify-between text-xs text-slate-400 mb-2 font-mono">
                       <span>{formatFileSize(asset.fileSize)}</span>
                       <span>{new Date(asset.createdAt).toLocaleDateString()}</span>
                     </div>
 
                     {asset.prompt && (
-                      <p className="text-[11px] text-[#1A2B48]/75 font-mono line-clamp-2 italic bg-[#FAF8F5] p-2 rounded-xl border border-[#EAE6DF]/60 mb-2">
+                      <p className="text-xs text-ink/75 font-mono line-clamp-2 italic bg-wash p-2 rounded-xl border border-line/60 mb-2">
                         "{asset.prompt}"
                       </p>
                     )}
                   </div>
 
                   {/* Action Toolbar */}
-                  <div className="pt-2.5 border-t border-[#EAE6DF] space-y-2">
+                  <div className="pt-2.5 border-t border-line space-y-2">
                     {/* Lifecycle Action Buttons */}
                     <div className="flex items-center gap-1.5">
                       {onApproveAsset && currentStatus !== 'approved' && (
                         <button
                           type="button"
                           onClick={() => onApproveAsset(asset.id)}
-                          className="flex-1 py-1 px-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer transition-colors shadow-2xs"
+                          className="flex-1 py-1 px-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1 cursor-pointer transition-colors shadow-2xs"
                         >
                           <CheckCircle2 className="w-3 h-3" />
                           <span>Approve</span>
@@ -581,7 +581,7 @@ export const AssetLibraryView: React.FC<AssetLibraryViewProps> = ({
                         <button
                           type="button"
                           onClick={() => onRejectAsset(asset.id)}
-                          className="py-1 px-2 rounded-lg bg-white border border-rose-200 hover:bg-rose-50 text-rose-700 text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer transition-colors"
+                          className="py-1 px-2 rounded-lg bg-white border border-rose-200 hover:bg-rose-50 text-rose-700 text-xs font-bold flex items-center justify-center gap-1 cursor-pointer transition-colors"
                         >
                           <XCircle className="w-3 h-3" />
                           <span>Reject</span>
@@ -591,10 +591,10 @@ export const AssetLibraryView: React.FC<AssetLibraryViewProps> = ({
                       <button
                         type="button"
                         onClick={() => setInspectingAsset(asset)}
-                        className="py-1 px-2 rounded-lg bg-[#FAF8F5] border border-[#EAE6DF] hover:bg-slate-100 text-[#1A2B48] text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer transition-colors"
+                        className="py-1 px-2 rounded-lg bg-wash border border-line hover:bg-slate-100 text-ink text-xs font-bold flex items-center justify-center gap-1 cursor-pointer transition-colors"
                         title="Open Full Preview"
                       >
-                        <Eye className="w-3 h-3 text-[#FF8C73]" />
+                        <Eye className="w-3 h-3 text-coral-ink" />
                         <span>Preview</span>
                       </button>
 
@@ -614,7 +614,7 @@ export const AssetLibraryView: React.FC<AssetLibraryViewProps> = ({
                         <select
                           defaultValue={asset.sceneId || 1}
                           onChange={(e) => onUseAssetInScene(asset.id, Number(e.target.value))}
-                          className="w-full text-[11px] py-1 px-2 rounded-lg bg-[#FAF8F5] border border-[#EAE6DF] text-[#1A2B48] font-medium"
+                          className="w-full text-xs py-1 px-2 rounded-lg bg-wash border border-line text-ink font-medium"
                         >
                           {scenes.map((s) => (
                             <option key={s.id} value={s.id}>
