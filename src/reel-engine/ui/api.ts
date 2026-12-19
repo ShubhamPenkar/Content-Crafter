@@ -1,4 +1,4 @@
-import { ClipCandidate, Reel } from '../types';
+import { Brand, ClipCandidate, Reel, ReelSummary, ScriptIdea } from '../types';
 
 async function call<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, init);
@@ -16,6 +16,10 @@ export interface Setup {
 
 export const api = {
   setup: () => call<Setup>('/api/reels/setup'),
+  list: () => call<ReelSummary[]>('/api/reels'),
+  duplicate: (id: string) => call<Reel>(`/api/reels/${id}/duplicate`, json('POST')),
+  remove: (id: string) => call<{ ok: true }>(`/api/reels/${id}`, { method: 'DELETE' }),
+  scripts: (topic: string, notes: string, brand: Brand) => call<ScriptIdea[]>('/api/reels/scripts', json('POST', { topic, notes, brand })),
   create: (input: unknown) => call<Reel>('/api/reels', json('POST', input)),
   get: (id: string) => call<Reel>(`/api/reels/${id}`),
   patch: (id: string, patch: unknown) => call<Reel>(`/api/reels/${id}`, json('PATCH', patch)),

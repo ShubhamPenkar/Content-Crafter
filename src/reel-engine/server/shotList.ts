@@ -1,7 +1,8 @@
-import { GoogleGenAI } from '@google/genai';
 import { z } from 'zod';
 import { Brand, Shot, ShotLayout } from '../types';
 import { getKey, UserError } from './env';
+import { askGemini } from './gemini';
+import { SCRIPT_RULES } from './writer';
 
 const ShotPlan = z.object({
   line: z.string().min(1).describe('Exact words spoken in this shot. 4-14 words.'),
@@ -24,11 +25,7 @@ export type ReelPlan = { title: string; postCaption: string; hashtags: string[];
 const SYSTEM = `You write and storyboard short vertical videos (Instagram Reels) that people actually finish.
 
 SCRIPT
-- Shot 1 is the hook. Open mid-thought with a specific tension, surprising claim or direct call-out. Never "Did you know", "In today's world", "Let's dive in" or a greeting.
-- One idea per reel. Each line earns the next one. Aim for 60-90 spoken words in total.
-- Write for the ear: contractions, short sentences, concrete nouns. Use the vocabulary of someone who does this for a living.
-- Never invent statistics, studies, quotes, prices or customer results. Use a number only if the source material contains it or it is simple common knowledge.
-- The last shot is the cta: one specific action that follows naturally from the content.
+${SCRIPT_RULES}
 
 SHOTS
 - 8 to 14 shots, 4-14 spoken words each. Break sentences across shots where a cut adds energy.
@@ -39,29 +36,18 @@ FOOTAGE SEARCHES
 - Show what the line means, not a literal pun on its words. Vary framing: hands close-up, face, wide, over-the-shoulder.
 - Keep people and settings consistent with the topic. No text, logos or brand names.`;
 
-async function planWithGemini(apiKey: string, topic: string, script: string, brand: Brand): Promise<z.infer<typeof Plan>> {
-  const ai = new GoogleGenAI({ apiKey });
+const spoken = (t: string) => t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+
+async function planWithGemini(topic: string, script: string, brand: Brand): Promise<z.infer<typeof Plan>> {
   const source = script
-    ? `SCRIPT SUPPLIED BY THE USER. Keep its meaning, facts and voice. Tighten the wording only where it would sound stiff aloud:\n${script}`
+    ? `SCRIPT SUPPLIED BY THE USER. Split it into shots, in order. Keep every word exactly as written: add nothing, drop nothing, reword nothing.\n${script}`
     : 'No script supplied. Write one from the topic.';
-  let feedback = '';
-  for (let attempt = 0; attempt < 2; attempt++) {
-    const res = await ai.models.generateContent({
-      model: getKey('GEMINI_MODEL') || 'gemini-3.8-flash',
-      contents: `TOPIC: ${topic}\nBRAND: ${brand.name} (${brand.handle}). Preferred call to action: ${brand.cta}\n\n${source}${feedback}`,
-      config: {
-        systemInstruction: SYSTEM,
-        temperature: 0.9,
-        responseMimeType: 'application/json',
-        responseJsonSchema: z.toJSONSchema(Plan),
-      },
-    });
-    try {
-      return Plan.parse(JSON.parse(res.text || ''));
-    } catch (e: any) {
-      feedback = `\n\nYour previous answer was invalid (${String(e.message).slice(0, 400)}). Return corrected JSON.`;
-    }
-  }
+  const plan = await askGemini(Plan, SYSTEM, `TOPIC: ${topic}\nBRAND: ${brand.name} (${brand.handle}). Preferred call to action: ${brand.cta}\n\n${source}`, (p) =>
+    script && spoken(p.shots.map((s) => s.line).join(' ')) !== spoken(script) ? 'The spoken lines, joined together, must be exactly the supplied script.' : undefined
+  );
+  if (plan) return plan;
+  // The user's words matter more than a clever storyboard.
+  if (script) return planFromScript(topic, script, brand);
   throw new UserError('Gemini returned an unusable storyboard twice. Please try again.');
 }
 
@@ -139,7 +125,7 @@ export async function createPlan(topic: string, script: string, brand: Brand): P
   if (!key && !script) {
     throw new UserError('Paste a script, or add GEMINI_API_KEY to the .env file to have one written from the topic.');
   }
-  const plan = key ? await planWithGemini(key, topic, script, brand) : planFromScript(topic, script, brand);
+  const plan = key ? await planWithGemini(topic, script, brand) : planFromScript(topic, script, brand);
   const last = plan.shots.length - 1;
   const shots = plan.shots.map((s, i): Shot => {
     let layout: ShotLayout = i === 0 ? 'hook' : i === last ? 'cta' : s.layout === 'hook' || s.layout === 'cta' ? 'broll' : s.layout;

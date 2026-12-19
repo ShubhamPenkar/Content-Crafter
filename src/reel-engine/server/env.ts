@@ -14,6 +14,7 @@ export const dirs = {
   searches: path.join(MEDIA_DIR, 'searches'),
   models: path.join(MEDIA_DIR, 'models'),
   exports: path.join(MEDIA_DIR, 'exports'),
+  covers: path.join(MEDIA_DIR, 'covers'),
 };
 Object.values(dirs).forEach((d) => fs.mkdirSync(d, { recursive: true }));
 

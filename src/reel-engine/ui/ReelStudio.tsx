@@ -1,10 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Player, PlayerRef } from '@remotion/player';
-import { AlertTriangle, Check, Copy, Download, Film, Loader2, RefreshCw, Search, Shapes, Upload, Wand2, X } from 'lucide-react';
+import { AlertTriangle, Check, Copy, Download, Film, LayoutGrid, Loader2, Plus, RefreshCw, Search, Shapes, Upload, Wand2, X } from 'lucide-react';
 import { ReelComposition, reelFrames } from '../composition/ReelComposition';
 import { pickScenes, SceneId, SCENES } from '../scenes';
-import { Brand, ClipCandidate, DEFAULT_BRAND, Reel, REEL_FPS, REEL_HEIGHT, REEL_WIDTH, ReelMode, Shot, VOICES } from '../types';
+import { Brand, ClipCandidate, DEFAULT_BRAND, Reel, REEL_FPS, REEL_HEIGHT, REEL_WIDTH, ReelMode, ScriptIdea, Shot, VOICES } from '../types';
 import { api, Setup } from './api';
+import { Library } from './Library';
 
 
 interface Props {
@@ -40,10 +41,18 @@ export const ReelStudio: React.FC<Props> = ({ topic: initialTopic, script: initi
   const [error, setError] = useState<string | null>(null);
   const [activeShot, setActiveShot] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(!reelId);
+  const [showLibrary, setShowLibrary] = useState(false);
+  const [notes, setNotes] = useState('');
+  const [ideas, setIdeas] = useState<ScriptIdea[] | null>(null);
+  const [writing, setWriting] = useState(false);
   const player = useRef<PlayerRef>(null);
 
   useEffect(() => {
-    api.setup().then(setSetup).catch((e) => setError(message(e)));
+    const check = () => api.setup().then(setSetup).catch((e) => setError(message(e)));
+    void check();
+    // Picks up a key added to .env as soon as the user comes back to this window.
+    window.addEventListener('focus', check);
+    return () => window.removeEventListener('focus', check);
   }, []);
 
   useEffect(() => {
@@ -93,12 +102,44 @@ export const ReelStudio: React.FC<Props> = ({ topic: initialTopic, script: initi
   };
 
   const create = async () => {
-    const next = await run(() => api.create({ topic, script, brand, ...look }));
+    const next = await run(() => api.create({ topic, script, headline: ideas?.find((i) => i.script === script)?.headline, brand, ...look }));
     if (next) {
       onReelChange(next.id);
       setShowForm(false);
       setActiveShot(null);
     }
+  };
+
+  const write = async () => {
+    setWriting(true);
+    setError(null);
+    try {
+      setIdeas(await api.scripts(topic, notes, brand));
+    } catch (e) {
+      setError(message(e));
+    } finally {
+      setWriting(false);
+    }
+  };
+
+  const startNew = () => {
+    setTopic('');
+    setScript('');
+    setNotes('');
+    setIdeas(null);
+    setError(null);
+    setShowForm(true);
+    setShowLibrary(false);
+  };
+  const openReel = (id: string) => {
+    if (id !== reel?.id) {
+      setReel(null);
+      setActiveShot(null);
+      onReelChange(id);
+    }
+    setError(null);
+    setShowForm(false);
+    setShowLibrary(false);
   };
 
   const ready = reel && reel.duration > 0 && (reel.status.stage === 'ready' || reel.status.stage === 'rendering' || reel.status.stage === 'error');
@@ -116,7 +157,36 @@ export const ReelStudio: React.FC<Props> = ({ topic: initialTopic, script: initi
     reader.readAsDataURL(file);
   };
 
+  const bar = (
+    <div className="flex items-center justify-between gap-3 mb-5">
+      <button className={`${secondary} !text-sm !px-4 !py-2`} onClick={() => setShowLibrary(!showLibrary)}>
+        {showLibrary ? <><X className="w-4 h-4" /> Close my reels</> : <><LayoutGrid className="w-4 h-4" /> My reels</>}
+      </button>
+      <button className={`${secondary} !text-sm !px-4 !py-2`} onClick={startNew}><Plus className="w-4 h-4" /> New reel</button>
+    </div>
+  );
+  if (showLibrary) {
+    return (
+      <div>
+        {bar}
+        <Library
+          openId={reel?.id}
+          onOpen={openReel}
+          onNew={startNew}
+          onDeleted={(id) => {
+            if (id !== reel?.id) return;
+            setReel(null);
+            setShowForm(true);
+            onReelChange(undefined);
+          }}
+        />
+      </div>
+    );
+  }
+
   return (
+    <div>
+    {bar}
     <div className="grid grid-cols-1 lg:grid-cols-[minmax(280px,380px)_1fr] gap-6 items-start">
       {/* Preview */}
       <div className="lg:sticky lg:top-24 space-y-4">
@@ -199,6 +269,30 @@ export const ReelStudio: React.FC<Props> = ({ topic: initialTopic, script: initi
             <StylePicker value={look.mode} onChange={(mode) => setLook({ ...look, mode })} />
             <label className={`${label} mt-4`} htmlFor="reel-topic">Topic</label>
             <input id="reel-topic" className={input} value={topic} maxLength={200} onChange={(e) => setTopic(e.target.value)} placeholder="Why your cafe's reels get no views" />
+            <div className="mt-4 rounded-xl bg-[#FAF7F2] border border-[#EAE6DF] p-4">
+              <label className={label} htmlFor="reel-notes">Details to include <span className="font-medium text-[#1A2B48]/70">(optional)</span></label>
+              <textarea id="reel-notes" className={input} rows={2} maxLength={2000} value={notes} disabled={setup?.writer === false} onChange={(e) => setNotes(e.target.value)} placeholder="Offer, prices, location, who it's for. Only facts you give here are used." />
+              <button className={`${secondary} mt-3 !text-sm !px-4 !py-2`} disabled={writing || !setup?.writer || topic.trim().length < 3} onClick={write}>
+                {writing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Wand2 className="w-4 h-4" />} {writing ? 'Writing three versions' : ideas ? 'Write three more' : 'Write it for me'}
+              </button>
+              {setup?.writer === false && (
+                <p className="text-xs text-[#1A2B48]/80 mt-2">
+                  To turn this on, add a free key from <a className="underline font-bold" href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer">Google AI Studio</a> to <code>GEMINI_API_KEY</code> in the <code>.env</code> file.
+                </p>
+              )}
+              {ideas && (
+                <fieldset className="mt-4 space-y-2">
+                  <legend className={label}>Pick an opening</legend>
+                  {ideas.map((idea) => (
+                    <label key={idea.hook} className={`block rounded-xl border-2 p-3 cursor-pointer bg-white text-[#1A2B48] focus-within:ring-2 focus-within:ring-[#1A2B48]/40 ${script === idea.script ? 'border-[#1A2B48]' : 'border-[#E0D9CC]'}`}>
+                      <input type="radio" name="script-idea" className="sr-only" checked={script === idea.script} onChange={() => setScript(idea.script)} />
+                      <span className="block text-xs text-[#1A2B48]/70">{idea.angle}</span>
+                      <span className="block text-sm font-bold">{idea.hook}</span>
+                    </label>
+                  ))}
+                </fieldset>
+              )}
+            </div>
             <label className={`${label} mt-4`} htmlFor="reel-script">
               Script {setup?.writer ? <span className="font-medium text-[#1A2B48]/60">(optional, written for you if empty)</span> : null}
             </label>
@@ -218,7 +312,7 @@ export const ReelStudio: React.FC<Props> = ({ topic: initialTopic, script: initi
               <h2 className="text-lg font-black text-[#1A2B48] truncate">{reel?.title}</h2>
               {ready && <p className="text-xs text-[#1A2B48]/60">{reel.duration.toFixed(0)} seconds · {reel.shots.length} shots</p>}
             </div>
-            <button className={secondary} disabled={working} onClick={() => { setTopic(reel.topic); setScript(reel.shots.map((x) => x.line).join(' ') || script); setShowForm(true); }}><RefreshCw className="w-3.5 h-3.5" /> New version</button>
+            <button className={secondary} disabled={working} onClick={() => { setIdeas(null); setTopic(reel.topic); setScript(reel.shots.map((x) => x.line).join(' ') || script); setShowForm(true); }}><RefreshCw className="w-3.5 h-3.5" /> New version</button>
           </div>
         )}
 
@@ -302,6 +396,7 @@ export const ReelStudio: React.FC<Props> = ({ topic: initialTopic, script: initi
 
         {ready && <PostText reel={reel} />}
       </div>
+    </div>
     </div>
   );
 };

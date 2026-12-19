@@ -1,8 +1,9 @@
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
-import { Brand, Clip, Reel, ReelMode, Shot } from '../types';
+import { Brand, Clip, Reel, ReelMode, ReelSummary, Shot } from '../types';
 import { dirs, UserError } from './env';
+import { grabFrame } from './ffmpeg';
 import { hasFootageKey, pickClips } from './footage';
 import { ensureSfx, resolveMusic } from './music';
 import { createPlan } from './shotList';
@@ -34,6 +35,71 @@ export function load(id: string): Reel | undefined {
     reels.set(id, reel);
   }
   return reels.get(id);
+}
+
+const isWorking = (reel: Reel) => reel.status.stage !== 'ready' && reel.status.stage !== 'error';
+
+/** Newest first. A damaged file is skipped instead of hiding the rest. */
+export function listReels(): ReelSummary[] {
+  const all = fs.readdirSync(dirs.reels).flatMap((f) => {
+    if (!f.endsWith('.json')) return [];
+    try {
+      return load(f.slice(0, -5)) ?? [];
+    } catch (e) {
+      console.warn(`[reels] could not read ${f}:`, (e as Error).message);
+      return [];
+    }
+  });
+  return all
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    .map((r) => ({
+      id: r.id,
+      title: r.title,
+      mode: r.mode ?? 'footage',
+      duration: r.duration,
+      createdAt: r.createdAt,
+      stage: r.status.stage,
+      message: r.status.message,
+      exportUrl: r.exportUrl,
+      exportStale: r.exportStale,
+      cover: r.mode === 'animated' && r.duration > 0 ? { ...r, shots: r.shots.slice(0, 1).map((s) => ({ ...s, voiceUrl: undefined })), duration: r.shots[0].duration, musicUrl: undefined } : undefined,
+    }));
+}
+
+const exportsOf = (id: string) => fs.readdirSync(dirs.exports).filter((f) => f.startsWith(`${id}-`));
+
+export function duplicateReel(reel: Reel): Reel {
+  const copy: Reel = {
+    ...structuredClone(reel),
+    id: `reel-${crypto.randomUUID()}`,
+    title: `${reel.title.replace(/ \(copy\)$/, '')} (copy)`,
+    createdAt: new Date().toISOString(),
+    exportUrl: undefined,
+    exportStale: undefined,
+    status: { stage: 'ready', progress: 1, message: 'Ready' },
+  };
+  save(copy);
+  return copy;
+}
+
+/** Removes the reel and its exports. Clips and voice files are shared between reels, so they stay. */
+export function deleteReel(reel: Reel): void {
+  if (isWorking(reel)) throw new UserError('This reel is still being worked on. Delete it when it finishes.');
+  fs.rmSync(reelFile(reel.id), { force: true });
+  for (const f of exportsOf(reel.id)) fs.rmSync(path.join(dirs.exports, f), { force: true });
+  fs.rmSync(path.join(dirs.covers, `${reel.id}.jpg`), { force: true });
+  reels.delete(reel.id);
+}
+
+/** A still for the library: from the export when there is one, otherwise from the first clip. */
+export async function coverImage(reel: Reel): Promise<string | undefined> {
+  const url = reel.exportUrl ?? reel.shots[0]?.clips[0]?.url;
+  if (!url) return undefined;
+  const source = path.join(dirs[reel.exportUrl ? 'exports' : 'clips'], path.basename(url));
+  if (!fs.existsSync(source)) return undefined;
+  const file = path.join(dirs.covers, `${reel.id}.jpg`);
+  if (!fs.existsSync(file) || fs.statSync(file).mtimeMs < fs.statSync(source).mtimeMs) await grabFrame(source, file);
+  return file;
 }
 
 /** Recomputes start times. Every cut is placed on a whole frame. */
@@ -68,6 +134,8 @@ export interface CreateInput {
   mode: ReelMode;
   topic: string;
   script: string;
+  /** Cover text that came with a chosen script. */
+  headline?: string;
   brand: Brand;
   voice: string;
   speed: number;
@@ -95,7 +163,7 @@ export function createReel(input: CreateInput): Reel {
     createdAt: new Date().toISOString(),
   };
   save(reel);
-  void build(reel, input.script);
+  void build(reel, input.script, input.headline);
   return reel;
 }
 
@@ -106,7 +174,7 @@ export function fail(reel: Reel, error: unknown): void {
   save(reel);
 }
 
-async function build(reel: Reel, script: string): Promise<void> {
+async function build(reel: Reel, script: string, headline?: string): Promise<void> {
   const step = (stage: Reel['status']['stage'], progress: number, message: string) => {
     reel.status = { stage, progress, message };
     save(reel);
@@ -114,6 +182,7 @@ async function build(reel: Reel, script: string): Promise<void> {
   try {
     const plan = await createPlan(reel.topic, script, reel.brand);
     Object.assign(reel, plan);
+    if (headline) reel.shots[0].headline = headline;
 
     for (const [i, shot] of reel.shots.entries()) {
       step('voice', 0.12 + 0.38 * (i / reel.shots.length), `Recording voiceover ${i + 1} of ${reel.shots.length}`);

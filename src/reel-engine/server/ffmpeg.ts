@@ -39,3 +39,8 @@ export async function normaliseLoudness(input: string, output: string): Promise<
     '-movflags', '+faststart', output,
   ]);
 }
+
+/** Saves one small still from near the start of a video. */
+export async function grabFrame(source: string, out: string): Promise<void> {
+  await run(ffmpegPath(), ['-y', '-v', 'error', '-ss', '0.3', '-i', source, '-frames:v', '1', '-vf', 'scale=360:-2', '-q:v', '4', out]);
+}

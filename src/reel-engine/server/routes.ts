@@ -10,8 +10,9 @@ import { SCENE_IDS } from '../scenes';
 import { dirs, getKey, MEDIA_DIR, UserError } from './env';
 import { fetchClipById, findCandidates, hasFootageKey, importUpload } from './footage';
 import { listTracks, resolveMusic } from './music';
-import { createReel, fail, fillMissingFootage, load, revoice, save, setClip } from './pipeline';
+import { coverImage, createReel, deleteReel, duplicateReel, fail, fillMissingFootage, listReels, load, revoice, save, setClip } from './pipeline';
 import { renderReel } from './render';
+import { writeScripts } from './writer';
 
 const renderQueue = new PQueue({ concurrency: 1 });
 const MAX_UPLOAD = 300 * 1024 * 1024;
@@ -34,6 +35,7 @@ const Look = {
 const CreateInput = z.object({
   topic: z.string().trim().min(3).max(200),
   script: z.string().trim().max(3000).default(''),
+  headline: z.string().trim().max(80).optional(),
   brand: BrandInput.default(DEFAULT_BRAND),
   mode: Look.mode.default('footage'),
   voice: Look.voice.default('af_heart'),
@@ -94,8 +96,27 @@ export function reelRoutes(port: number): Router {
     res.json(await findCandidates(q));
   }));
 
+  router.post('/api/reels/scripts', wrap(async (req, res) => {
+    const { topic, notes, brand } = z
+      .object({ topic: z.string().trim().min(3).max(200), notes: z.string().trim().max(2000).default(''), brand: BrandInput.default(DEFAULT_BRAND) })
+      .parse(req.body);
+    res.json(await writeScripts(topic, notes, brand as any));
+  }));
+
+  router.get('/api/reels', wrap((_req, res) => res.json(listReels())));
   router.post('/api/reels', wrap((req, res) => res.status(201).json(createReel(CreateInput.parse(req.body) as any))));
   router.get('/api/reels/:id', wrap((req, res) => res.json(getReel(req))));
+
+  router.get('/api/reels/:id/cover.jpg', wrap(async (req, res) => {
+    const file = await coverImage(getReel(req));
+    if (!file) return res.sendStatus(404);
+    res.sendFile(file, { dotfiles: 'allow' });
+  }));
+  router.post('/api/reels/:id/duplicate', wrap((req, res) => res.status(201).json(duplicateReel(getReel(req, true)))));
+  router.delete('/api/reels/:id', wrap((req, res) => {
+    deleteReel(getReel(req));
+    res.json({ ok: true });
+  }));
 
   router.patch('/api/reels/:id', wrap(async (req, res) => {
     const reel = getReel(req, true);

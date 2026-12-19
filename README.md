@@ -17,6 +17,7 @@ The code is in `src/reel-engine`:
 
 | Step | File | Notes |
 | --- | --- | --- |
+| Topic to script | `server/writer.ts` | Needs a Gemini key. Offers three versions to choose from. |
 | Script to shots | `server/shotList.ts` | Uses Gemini if a key is set. Otherwise your script is cut into shots. |
 | Voiceover | `server/voice.ts` | Kokoro-82M, runs locally. Downloads about 90 MB on first use. |
 | Footage | `server/footage.ts` | Pixabay, Pexels, or your own uploads. |

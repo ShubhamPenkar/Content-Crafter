@@ -95,6 +95,29 @@ export interface Reel {
   createdAt: string;
 }
 
+/** What the library shows for each reel. */
+export interface ReelSummary {
+  id: string;
+  title: string;
+  mode: ReelMode;
+  duration: number;
+  createdAt: string;
+  stage: ReelStage;
+  message: string;
+  exportUrl?: string;
+  exportStale?: boolean;
+  /** Animated reels only: the first shot, enough to draw the cover. */
+  cover?: Reel;
+}
+
+/** One of the script versions offered for a topic. */
+export interface ScriptIdea {
+  angle: string;
+  headline: string;
+  hook: string;
+  script: string;
+}
+
 export const DEFAULT_BRAND: Brand = {
   name: 'JodoCo',
   handle: '@jodoco',
