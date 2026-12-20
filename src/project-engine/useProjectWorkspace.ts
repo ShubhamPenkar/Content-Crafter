@@ -67,6 +67,8 @@ export interface UseProjectWorkspaceReturn {
   renameProject: (projectId: string, newName: string) => void;
   duplicateProject: (projectId: string) => JodoCoProject;
   deleteProject: (projectId: string) => void;
+  /** Adds projects from a file next to the existing ones, and opens the first. */
+  addProjects: (opened: JodoCoProject[]) => void;
   buildReelFromContent: (overrideProject?: ReelProject) => void;
   buildCarouselFromContent: (overrideCarousel?: CarouselProject) => void;
   forceSaveNow: () => void;
@@ -98,7 +100,7 @@ export function useProjectWorkspace(): UseProjectWorkspaceReturn {
 
   // Trigger debounced auto-save whenever projects change
   useEffect(() => {
-    setSaveStatus('unsaved');
+    setSaveStatus((s) => (s === 'failed' ? s : 'unsaved'));
 
     if (saveTimeoutRef.current) {
       clearTimeout(saveTimeoutRef.current);
@@ -106,15 +108,16 @@ export function useProjectWorkspace(): UseProjectWorkspaceReturn {
 
     let pending = true;
     const save = () => {
-      if (pending) saveProjectsToStorage(projects, activeProjectId);
+      const ok = !pending || saveProjectsToStorage(projects, activeProjectId);
       pending = false;
+      return ok;
     };
     // Closing or reloading the page must not lose the last edit.
     window.addEventListener('pagehide', save);
 
     saveTimeoutRef.current = setTimeout(() => {
+      if (!save()) return setSaveStatus('failed');
       setSaveStatus('saving');
-      save();
       setTimeout(() => {
         setSaveStatus('saved');
       }, 300);
@@ -633,6 +636,22 @@ export function useProjectWorkspace(): UseProjectWorkspaceReturn {
     [projects, activeProject]
   );
 
+  const addProjects = useCallback(
+    (opened: JodoCoProject[]) => {
+      if (!opened.length) return;
+      const names = new Set(projects.map((p) => p.name));
+      const added = opened.map((p) => {
+        let name = p.name || 'Untitled project';
+        for (let n = 2; names.has(name); n++) name = `${p.name} (${n})`;
+        names.add(name);
+        return { ...p, id: `project-${crypto.randomUUID()}`, name };
+      });
+      setProjects((prev) => [...added, ...prev]);
+      setActiveProjectId(added[0].id);
+    },
+    [projects]
+  );
+
   const deleteProject = useCallback(
     (projectId: string) => {
       setProjects((prev) => {
@@ -734,6 +753,7 @@ export function useProjectWorkspace(): UseProjectWorkspaceReturn {
     switchProject,
     renameProject,
     duplicateProject,
+    addProjects,
     deleteProject,
     buildReelFromContent,
     buildCarouselFromContent,

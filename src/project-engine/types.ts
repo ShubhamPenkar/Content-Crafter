@@ -70,6 +70,6 @@ export interface JodoCoProject {
   contentModelVersion: string;
 }
 
-export type ProjectSaveStatus = 'saved' | 'saving' | 'unsaved';
+export type ProjectSaveStatus = 'saved' | 'saving' | 'unsaved' | 'failed';
 
 export type WorkspaceTab = 'content' | 'reel' | 'carousel' | 'brand' | 'assets' | 'classic' | 'quality';

@@ -8,6 +8,7 @@ import { ClassicReel } from './components/ClassicReel';
 import { ContentEngineView } from './components/ContentEngineView';
 import { ProductionQualityView } from './components/ProductionQualityView';
 import { ProjectManagerModal } from './components/ProjectManagerModal';
+import { Notice } from './ui/kit';
 import { useProjectWorkspace } from './project-engine';
 import type { WorkspaceTab } from './project-engine/types';
 import { DEFAULT_BRAND } from './reel-engine/types';
@@ -72,6 +73,11 @@ export default function App() {
       </aside>
 
       <main className="bg-white min-w-0 p-4 sm:p-8 lg:my-3 lg:mr-3 rounded-t-2xl lg:rounded-2xl">
+        {w.saveStatus === 'failed' && (
+          <div className="mb-6">
+            <Notice tone="error">Your latest changes are not saved, because this browser's storage is full. Open Projects, back everything up, then delete a project you no longer need.</Notice>
+          </div>
+        )}
         {activeTab === 'reel' && (
           <ReelStudio
             key={activeProject.id}
@@ -145,6 +151,7 @@ export default function App() {
         onRenameProject={w.renameProject}
         onDuplicateProject={w.duplicateProject}
         onDeleteProject={w.deleteProject}
+        onAddProjects={w.addProjects}
       />
     </div>
   );

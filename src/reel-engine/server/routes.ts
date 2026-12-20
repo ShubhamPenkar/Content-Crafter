@@ -12,6 +12,7 @@ import { fetchClipById, findCandidates, hasFootageKey, importUpload } from './fo
 import { listTracks, resolveMusic } from './music';
 import { coverImage, createReel, deleteReel, duplicateReel, fail, fillMissingFootage, listReels, load, revoice, save, setClip, widenClips } from './pipeline';
 import { carouselRoutes } from '../../carousel-engine/server';
+import { projectRoutes } from '../../project-engine/server';
 import { BrandInput, wrap } from './http';
 import { renderReel } from './render';
 import { writeScripts } from './writer';
@@ -69,6 +70,7 @@ export function reelRoutes(port: number): Router {
   router.use('/media', (_req, res) => void res.sendStatus(404));
 
   carouselRoutes(router, port);
+  projectRoutes(router);
 
   router.get('/api/reels/setup', wrap((_req, res) => {
     res.json({ footage: hasFootageKey(), writer: Boolean(getKey('GEMINI_API_KEY')), tracks: listTracks() });
