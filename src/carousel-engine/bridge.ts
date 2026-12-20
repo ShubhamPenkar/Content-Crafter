@@ -2,7 +2,6 @@ import { JodoCoGeneratedContent, GeneratedCarouselSlide } from '../content-engin
 import { CarouselProject, CarouselSlide, CarouselSlideTemplate } from './types';
 import { CAROUSEL_SPEC } from './spec';
 import { determineCarouselEditorialVisualDecision, buildCarouselVisualPrompt } from '../content-engine/carouselVisualPrompt';
-import { JodoCoAsset } from '../project-engine/types';
 
 /**
  * Maps a generated carousel slide's role/content into one of the 7 deterministic slide templates:
@@ -83,7 +82,7 @@ export function mapGeneratedContentToCarouselProject(
       categoryBadge: slide.calloutBadge || (template === 'hook' ? 'JodoCo Strategy' : `Step ${slideNumber}`),
       headline: slide.headline,
       subHeadline: slide.subHeadline,
-      body: slide.bodyCopy,
+      body: slide.bodyCopy || slide.subHeadline,
       supportingBullets: slide.bulletPoints && slide.bulletPoints.length > 0 ? slide.bulletPoints : undefined,
       takeaway: slide.footerCta || (template === 'hook' ? 'Swipe to explore →' : undefined),
       ctaText: template === 'cta' ? "Let's Jodo." : undefined,
@@ -117,84 +116,5 @@ export function mapGeneratedContentToCarouselProject(
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
     slides,
-  };
-}
-
-export interface ExportCarouselResult {
-  success: boolean;
-  format: 'png_archive' | 'pdf_document' | 'json_manifest';
-  slideCount: number;
-  dimensions: { width: number; height: number; aspectRatio: string };
-  slides: Array<{
-    slideNumber: number;
-    template: string;
-    title: string;
-    exportReady: boolean;
-    visualDecision?: string;
-    assetStatus?: string;
-  }>;
-  validationErrors?: string[];
-  validationWarnings?: string[];
-  exportedAt: string;
-  message: string;
-}
-
-/**
- * Validates and exports carousel project with asset lifecycle enforcement
- */
-export function exportCarousel(
-  project: CarouselProject,
-  projectAssets: JodoCoAsset[] = []
-): ExportCarouselResult {
-  const errors: string[] = [];
-  const warnings: string[] = [];
-
-  const slideResults = project.slides.map((s) => {
-    let exportReady = true;
-    let assetStatus = 'none';
-
-    if (s.visualAssetId) {
-      const asset = projectAssets.find((a) => a.id === s.visualAssetId);
-      if (asset) {
-        assetStatus = asset.status;
-        if (asset.status === 'rejected') {
-          exportReady = false;
-          errors.push(`Slide ${s.slideNumber} uses a REJECTED asset (${asset.name}). Replace or approve asset before exporting.`);
-        } else if (asset.status === 'reviewing') {
-          warnings.push(`Slide ${s.slideNumber} uses an asset currently in REVIEW (${asset.name}). Exporting with review asset.`);
-        }
-      } else {
-        warnings.push(`Slide ${s.slideNumber} references missing asset ID: ${s.visualAssetId}`);
-      }
-    }
-
-    return {
-      slideNumber: s.slideNumber,
-      template: s.template,
-      title: s.headline,
-      exportReady,
-      visualDecision: s.visualDecision,
-      assetStatus,
-    };
-  });
-
-  const allReady = errors.length === 0 && slideResults.every((s) => s.exportReady);
-
-  return {
-    success: allReady,
-    format: 'json_manifest',
-    slideCount: project.slides.length,
-    dimensions: {
-      width: project.dimensions.width,
-      height: project.dimensions.height,
-      aspectRatio: project.dimensions.aspectRatio,
-    },
-    slides: slideResults,
-    validationErrors: errors.length > 0 ? errors : undefined,
-    validationWarnings: warnings.length > 0 ? warnings : undefined,
-    exportedAt: new Date().toISOString(),
-    message: allReady
-      ? `Validated ${project.slides.length} carousel slides at 1080×1350 (4:5) for export.`
-      : `Export blocked: ${errors.length} asset validation error(s) found.`,
   };
 }

@@ -61,6 +61,9 @@ function migrateLegacyData(): JodoCoProject | null {
   }
 }
 
+/** The first sample carousel had made-up figures in it. Projects that never changed it get the new one. */
+const isOldSample = (c: any) => !c?.slides?.length || ((c.version ?? 1) === 1 && c.slides[3]?.headline === 'Lumina Skin: A Real Growth Case Study');
+
 /**
  * Loads all projects from localStorage with graceful fallback.
  */
@@ -75,6 +78,7 @@ export function loadProjectsFromStorage(): { projects: JodoCoProject[]; activeId
         // Validate and apply schema version upgrades if necessary
         const validProjects: JodoCoProject[] = parsed.map((p) => ({
           ...p,
+          carouselProject: isOldSample(p.carouselProject) ? { ...KNOWN_CAROUSEL_FIXTURE, id: p.carouselProject?.id ?? `carousel-${Date.now()}` } : p.carouselProject,
           schemaVersion: p.schemaVersion || PROJECT_SCHEMA_VERSION,
           contentModelVersion: p.contentModelVersion || CONTENT_MODEL_VERSION,
           assets: (Array.isArray(p.assets) ? p.assets : [...STARTER_ASSETS]).map((a: any, idx: number) => ({

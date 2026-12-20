@@ -6,3 +6,11 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# Reel engine: downloaded footage, voices, models and exports
+media/
+
+# Local ffmpeg and scratch files
+bin/
+.tmp/
+__pycache__/

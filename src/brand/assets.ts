@@ -17,7 +17,7 @@
  */
 
 /** Canonical transparent PNG asset */
-export const JODOCO_LOGO = '/brand/jodoco_logo_canonical.png';
+export const JODOCO_LOGO = '/brand/jodoco_logo_canonical.svg';
 
 /** Canonical scalable vector SVG asset */
 export const JODOCO_LOGO_SVG = '/brand/jodoco_logo_canonical.svg';
@@ -28,9 +28,9 @@ export const JODOCO_CANONICAL_BRAND = {
   tagline: 'CONNECT · CREATE · GROW',
   slogan: 'The Creator Marketing Bridge',
   assets: {
-    logoPng: '/brand/jodoco_logo_canonical.png',
+    logoPng: '/brand/jodoco_logo_canonical.svg',
     logoSvg: '/brand/jodoco_logo_canonical.svg',
-    markPng: '/brand/jodoco_logo_canonical.png',
+    markPng: '/brand/jodoco_logo_canonical.svg',
     markSvg: '/brand/jodoco_logo_canonical.svg',
   },
   palette: {

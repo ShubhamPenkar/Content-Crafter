@@ -88,17 +88,17 @@ export const TimelineControls: React.FC<TimelineControlsProps> = ({
     SCENES_DATA[SCENES_DATA.length - 1];
 
   return (
-    <div className="w-full bg-white border border-[#EAE6DF] rounded-2xl p-4 shadow-sm space-y-4 text-[#1A2B48]">
+    <div className="w-full bg-white border border-line rounded-2xl p-4 shadow-sm space-y-4 text-ink">
       {/* Top Row: Current Time & Active Scene Indicator */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EAE6DF] pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
         <div className="flex items-center gap-3">
           {/* Main Play / Pause Button */}
           <button
             onClick={onTogglePlay}
             className={`w-10 h-10 rounded-xl flex items-center justify-center font-bold transition-all shadow-xs cursor-pointer ${
               isPlaying
-                ? 'bg-[#1A2B48] text-white hover:bg-[#25395C]'
-                : 'bg-[#FFB3A7] text-[#1A2B48] hover:bg-[#FFA597]'
+                ? 'bg-ink text-white hover:bg-ink-soft'
+                : 'bg-coral-soft text-ink hover:bg-coral-hover'
             }`}
             title={isPlaying ? 'Pause' : 'Play'}
           >
@@ -108,15 +108,15 @@ export const TimelineControls: React.FC<TimelineControlsProps> = ({
           {/* Reset / Replay */}
           <button
             onClick={onReset}
-            className="w-9 h-9 rounded-xl bg-[#F4EFE6] hover:bg-[#EAE4D7] text-[#1A2B48] flex items-center justify-center transition-colors cursor-pointer border border-[#E0D9CB] shadow-2xs"
+            className="w-9 h-9 rounded-xl bg-lilac-soft hover:bg-lilac-soft text-ink flex items-center justify-center transition-colors cursor-pointer border border-line shadow-2xs"
             title="Restart Reel"
           >
             <RotateCcw className="w-4 h-4" />
           </button>
 
           {/* Time Display */}
-          <div className="font-mono text-sm tracking-wide">
-            <span className="text-[#1A2B48] font-bold">{formatTime(currentTime)}</span>
+          <div className="font-mono text-sm">
+            <span className="text-ink font-bold">{formatTime(currentTime)}</span>
             <span className="text-slate-400 mx-1">/</span>
             <span className="text-slate-500">{formatTime(duration)}</span>
           </div>
@@ -137,19 +137,19 @@ export const TimelineControls: React.FC<TimelineControlsProps> = ({
               style={{ backgroundColor: activeScene.colorTheme.accent }}
             />
             <span className="font-bold">{activeScene.name}</span>
-            <span className="text-[#1A2B48]/70 font-normal">({activeScene.subtitle})</span>
+            <span className="text-ink/70 font-normal">({activeScene.subtitle})</span>
           </div>
 
           {/* Speed Pills */}
-          <div className="flex items-center bg-[#F4EFE6] p-0.5 rounded-lg border border-[#E0D9CB]">
+          <div className="flex items-center bg-lilac-soft p-0.5 rounded-lg border border-line">
             {[0.5, 1, 1.25, 1.5].map((rate) => (
               <button
                 key={rate}
                 onClick={() => onChangePlaybackRate(rate)}
                 className={`px-2 py-0.5 text-xs font-bold rounded-md transition-colors cursor-pointer ${
                   playbackRate === rate
-                    ? 'bg-[#1A2B48] text-white shadow-2xs'
-                    : 'text-[#1A2B48]/70 hover:text-[#1A2B48]'
+                    ? 'bg-ink text-white shadow-2xs'
+                    : 'text-ink/70 hover:text-ink'
                 }`}
               >
                 {rate}x
@@ -163,7 +163,7 @@ export const TimelineControls: React.FC<TimelineControlsProps> = ({
       <div className="space-y-1.5">
         <div className="relative w-full h-8 flex items-center">
           {/* Track background with scene bands */}
-          <div className="relative w-full h-3 bg-[#F4EFE6] rounded-full overflow-hidden border border-[#E0D9CB] flex">
+          <div className="relative w-full h-3 bg-lilac-soft rounded-full overflow-hidden border border-line flex">
             {SCENES_DATA.map((scene) => {
               const sceneWidthPct = ((scene.endTime - scene.startTime) / TOTAL_DURATION) * 100;
               const isPast = currentTime >= scene.endTime;
@@ -173,7 +173,7 @@ export const TimelineControls: React.FC<TimelineControlsProps> = ({
                 <div
                   key={scene.id}
                   style={{ width: `${sceneWidthPct}%` }}
-                  className="h-full border-r border-[#E0D9CB] relative group transition-colors"
+                  className="h-full border-r border-line relative group transition-colors"
                 >
                   <div
                     className="h-full opacity-40 group-hover:opacity-70 transition-opacity"
@@ -212,10 +212,10 @@ export const TimelineControls: React.FC<TimelineControlsProps> = ({
 
           {/* Draggable Playhead Thumb Indicator */}
           <div
-            className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-6 bg-white rounded-md shadow-md border-2 border-[#1A2B48] pointer-events-none z-10 flex items-center justify-center transition-all"
+            className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-6 bg-white rounded-md shadow-md border-2 border-ink pointer-events-none z-10 flex items-center justify-center transition-all"
             style={{ left: `${(currentTime / TOTAL_DURATION) * 100}%` }}
           >
-            <div className="w-1 h-3 bg-[#FFB3A7] rounded-full" />
+            <div className="w-1 h-3 bg-coral-soft rounded-full" />
           </div>
         </div>
 
@@ -229,8 +229,8 @@ export const TimelineControls: React.FC<TimelineControlsProps> = ({
                 onClick={() => onSeek(scene.startTime)}
                 className={`shrink-0 px-2.5 py-1 rounded-lg text-xs font-bold border transition-all cursor-pointer flex items-center gap-1.5 ${
                   isActive
-                    ? 'bg-[#1A2B48] border-[#1A2B48] text-white shadow-xs'
-                    : 'bg-[#FAF8F5] border-[#EAE6DF] text-[#1A2B48]/70 hover:bg-[#F4EFE6] hover:text-[#1A2B48]'
+                    ? 'bg-ink border-ink text-white shadow-xs'
+                    : 'bg-wash border-line text-ink/70 hover:bg-lilac-soft hover:text-ink'
                 }`}
               >
                 <span
@@ -238,7 +238,7 @@ export const TimelineControls: React.FC<TimelineControlsProps> = ({
                   style={{ backgroundColor: scene.colorTheme.accent }}
                 />
                 <span>{scene.name.split(':')[0]}</span>
-                <span className={`text-[10px] font-mono ${isActive ? 'text-white/70' : 'text-slate-400'}`}>{scene.startTime}s</span>
+                <span className={`text-xs font-mono ${isActive ? 'text-white/70' : 'text-slate-400'}`}>{scene.startTime}s</span>
               </button>
             );
           })}
@@ -246,20 +246,20 @@ export const TimelineControls: React.FC<TimelineControlsProps> = ({
       </div>
 
       {/* Bottom Controls Grid: Audio Engine & Display Overlays */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-[#EAE6DF] text-xs">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-line text-xs">
         {/* 1. Background Music Controller */}
-        <div className="flex items-center justify-between p-2 rounded-xl bg-[#FAF8F5] border border-[#EAE6DF]">
+        <div className="flex items-center justify-between p-2 rounded-xl bg-wash border border-line">
           <div className="flex items-center gap-2">
             <button
               onClick={onToggleBgm}
               className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
-                bgmEnabled ? 'bg-[#FFB3A7]/30 text-[#1A2B48] font-bold' : 'bg-slate-200 text-slate-500'
+                bgmEnabled ? 'bg-coral-soft/30 text-ink font-bold' : 'bg-slate-200 text-slate-500'
               }`}
               title={bgmEnabled ? 'Mute Music' : 'Enable Music'}
             >
               <Music className="w-3.5 h-3.5" />
             </button>
-            <span className="font-semibold text-[#1A2B48]">Upbeat BGM</span>
+            <span className="font-semibold text-ink">Upbeat BGM</span>
           </div>
           <input
             type="range"
@@ -268,24 +268,24 @@ export const TimelineControls: React.FC<TimelineControlsProps> = ({
             step={0.05}
             value={bgmEnabled ? bgmVolume : 0}
             onChange={(e) => onChangeBgmVolume(parseFloat(e.target.value))}
-            className="w-16 accent-[#FF8C73] cursor-pointer"
+            className="w-16 accent-coral cursor-pointer"
             title="Music Volume"
           />
         </div>
 
         {/* 2. Voiceover Controller */}
-        <div className="flex items-center justify-between p-2 rounded-xl bg-[#FAF8F5] border border-[#EAE6DF]">
+        <div className="flex items-center justify-between p-2 rounded-xl bg-wash border border-line">
           <div className="flex items-center gap-2">
             <button
               onClick={onToggleVoice}
               className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
-                voiceEnabled ? 'bg-[#D1F2EB] text-[#1A2B48] font-bold' : 'bg-slate-200 text-slate-500'
+                voiceEnabled ? 'bg-mint-soft text-ink font-bold' : 'bg-slate-200 text-slate-500'
               }`}
               title={voiceEnabled ? 'Disable Voiceover' : 'Enable Voiceover'}
             >
               {voiceEnabled ? <Mic className="w-3.5 h-3.5" /> : <MicOff className="w-3.5 h-3.5" />}
             </button>
-            <span className="font-semibold text-[#1A2B48]">AI Voiceover</span>
+            <span className="font-semibold text-ink">AI Voiceover</span>
           </div>
           <input
             type="range"
@@ -294,30 +294,30 @@ export const TimelineControls: React.FC<TimelineControlsProps> = ({
             step={0.05}
             value={voiceEnabled ? voiceVolume : 0}
             onChange={(e) => onChangeVoiceVolume(parseFloat(e.target.value))}
-            className="w-16 accent-[#8FE3C0] cursor-pointer"
+            className="w-16 accent-mint cursor-pointer"
             title="Voice Volume"
           />
         </div>
 
         {/* 3. SFX & Captions */}
-        <div className="flex items-center justify-around p-2 rounded-xl bg-[#FAF8F5] border border-[#EAE6DF]">
+        <div className="flex items-center justify-around p-2 rounded-xl bg-wash border border-line">
           <button
             onClick={onToggleSfx}
             className={`flex items-center gap-1.5 px-2 py-1 rounded-lg transition-colors cursor-pointer ${
-              sfxEnabled ? 'bg-[#E0D7FF] text-[#1A2B48] font-bold' : 'text-[#1A2B48]/60 hover:text-[#1A2B48]'
+              sfxEnabled ? 'bg-[#E0D7FF] text-ink font-bold' : 'text-ink/70 hover:text-ink'
             }`}
             title="Sound Effects (Pops, Swooshes)"
           >
-            <Sparkles className="w-3.5 h-3.5 text-[#1A2B48]" />
+            <Sparkles className="w-3.5 h-3.5 text-ink" />
             <span className="font-semibold">SFX</span>
           </button>
 
-          <div className="h-4 w-px bg-[#EAE6DF]" />
+          <div className="h-4 w-px bg-line" />
 
           <button
             onClick={onToggleCaptions}
             className={`flex items-center gap-1.5 px-2 py-1 rounded-lg transition-colors cursor-pointer ${
-              showCaptions ? 'bg-amber-100 text-amber-900 font-bold' : 'text-[#1A2B48]/60 hover:text-[#1A2B48]'
+              showCaptions ? 'bg-amber-100 text-amber-900 font-bold' : 'text-ink/70 hover:text-ink'
             }`}
             title="Captions / Subtitles"
           >
@@ -327,11 +327,11 @@ export const TimelineControls: React.FC<TimelineControlsProps> = ({
         </div>
 
         {/* 4. Instagram UI & Safe Area Toggles */}
-        <div className="flex items-center justify-around p-2 rounded-xl bg-[#FAF8F5] border border-[#EAE6DF]">
+        <div className="flex items-center justify-around p-2 rounded-xl bg-wash border border-line">
           <button
             onClick={onToggleInstagramOverlay}
             className={`flex items-center gap-1.5 px-2 py-1 rounded-lg transition-colors cursor-pointer ${
-              showInstagramOverlay ? 'bg-pink-100 text-pink-900 font-bold' : 'text-[#1A2B48]/60 hover:text-[#1A2B48]'
+              showInstagramOverlay ? 'bg-pink-100 text-pink-900 font-bold' : 'text-ink/70 hover:text-ink'
             }`}
             title="Toggle Instagram App UI Overlay"
           >
@@ -339,12 +339,12 @@ export const TimelineControls: React.FC<TimelineControlsProps> = ({
             <span className="font-semibold">IG Overlay</span>
           </button>
 
-          <div className="h-4 w-px bg-[#EAE6DF]" />
+          <div className="h-4 w-px bg-line" />
 
           <button
             onClick={onToggleSafeArea}
             className={`flex items-center gap-1.5 px-2 py-1 rounded-lg transition-colors cursor-pointer ${
-              showSafeArea ? 'bg-sky-100 text-sky-900 font-bold' : 'text-[#1A2B48]/60 hover:text-[#1A2B48]'
+              showSafeArea ? 'bg-sky-100 text-sky-900 font-bold' : 'text-ink/70 hover:text-ink'
             }`}
             title="Toggle 9:16 Safe Area Margins"
           >

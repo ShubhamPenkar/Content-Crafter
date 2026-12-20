@@ -367,18 +367,18 @@ export function ContentEngineView({
   return (
     <div className="space-y-6">
       {/* Top Header Card */}
-      <div className="bg-white border border-[#EAE6DF] rounded-2xl p-5 shadow-xs">
+      <div className="bg-white border border-line rounded-2xl p-5 shadow-xs">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <span className="p-1.5 rounded-lg bg-[#FF8C73]/15 text-[#FF8C73]">
+              <span className="p-1.5 rounded-lg bg-coral/15 text-coral-ink">
                 <Sparkles className="w-4 h-4" />
               </span>
-              <h2 className="font-heading font-black text-xl text-[#1A2B48]">
-                JodoCo Content Engine <span className="text-xs font-normal text-[#1A2B48]/60 ml-2">Phase 4 Bridge</span>
+              <h2 className="font-heading font-bold text-xl text-ink">
+                Content planner
               </h2>
             </div>
-            <p className="text-xs text-[#1A2B48]/70">
+            <p className="text-xs text-ink/70">
               Generate synchronized <strong>Core Reels (9:16)</strong> and <strong>Carousels</strong> with Gemini, then click <strong>"Build Reel"</strong> to preview in the JodoCo Reel Player.
             </p>
           </div>
@@ -386,7 +386,7 @@ export function ContentEngineView({
           <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={handleLoadTestFixture}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FAF7F2] hover:bg-[#8FE3C0]/20 border border-[#EAE6DF] text-xs font-semibold text-[#1A2B48] transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-wash hover:bg-mint/20 border border-line text-xs font-semibold text-ink transition-colors cursor-pointer"
               title="Load verified offline fixture"
             >
               <FileCheck className="w-3.5 h-3.5 text-[#0D9488]" />
@@ -395,7 +395,7 @@ export function ContentEngineView({
 
             <button
               onClick={handleReset}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FAF7F2] hover:bg-[#F2ECE1] border border-[#EAE6DF] text-xs font-semibold text-[#1A2B48] transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-wash hover:bg-lilac-soft border border-line text-xs font-semibold text-ink transition-colors cursor-pointer"
               title="Reset to default example"
             >
               <RotateCcw className="w-3.5 h-3.5" />
@@ -405,7 +405,7 @@ export function ContentEngineView({
             {content && (
               <button
                 onClick={handleCopyJson}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FAF7F2] hover:bg-[#F2ECE1] border border-[#EAE6DF] text-xs font-semibold text-[#1A2B48] transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-wash hover:bg-lilac-soft border border-line text-xs font-semibold text-ink transition-colors cursor-pointer"
                 title="Copy full structured JSON"
               >
                 {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
@@ -416,8 +416,8 @@ export function ContentEngineView({
         </div>
 
         {/* Preset Topic Buttons */}
-        <div className="mt-4 pt-3 border-t border-[#EAE6DF] flex flex-wrap items-center gap-2 text-xs">
-          <span className="text-[#1A2B48]/60 font-semibold flex items-center gap-1">
+        <div className="mt-4 pt-3 border-t border-line flex flex-wrap items-center gap-2 text-xs">
+          <span className="text-ink/70 font-semibold flex items-center gap-1">
             <Lightbulb className="w-3.5 h-3.5 text-amber-500" />
             Quick Presets:
           </span>
@@ -425,7 +425,7 @@ export function ContentEngineView({
             <button
               key={idx}
               onClick={() => handlePresetSelect(preset)}
-              className="px-2.5 py-1 rounded-lg bg-[#FAF8F5] hover:bg-[#FF8C73]/10 hover:border-[#FF8C73]/40 border border-[#EAE6DF] text-[#1A2B48] font-medium transition-colors cursor-pointer"
+              className="px-2.5 py-1 rounded-lg bg-wash hover:bg-coral/10 hover:border-coral/40 border border-line text-ink font-medium transition-colors cursor-pointer"
             >
               {preset.name}
             </button>
@@ -437,50 +437,49 @@ export function ContentEngineView({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Column (5 Cols): Prompt / Script Inputs */}
         <div className="lg:col-span-5 space-y-4">
-          <div className="bg-white border border-[#EAE6DF] rounded-2xl p-5 shadow-xs space-y-4">
+          <div className="bg-white border border-line rounded-2xl p-5 shadow-xs space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="font-bold text-sm text-[#1A2B48] font-heading flex items-center gap-1.5">
-                <FileText className="w-4 h-4 text-[#FF8C73]" />
+              <h3 className="font-bold text-sm text-ink font-heading flex items-center gap-1.5">
+                <FileText className="w-4 h-4 text-coral-ink" />
                 Editorial Input
               </h3>
-              <span className="text-[11px] font-medium text-[#1A2B48]/60">Gemini 2.5 Flash</span>
             </div>
 
             {/* Topic Input */}
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-[#1A2B48] flex items-center justify-between">
+              <label className="text-xs font-bold text-ink flex items-center justify-between">
                 <span>Core Topic / Concept *</span>
-                <span className="text-[10px] font-normal text-[#1A2B48]/50">Required</span>
+                <span className="text-xs font-normal text-ink/70">Required</span>
               </label>
               <input
                 type="text"
                 value={topic}
                 onChange={(e) => setTopic(e.target.value)}
                 placeholder="e.g. Why Creator Marketing Beats Banner Ads in 2026"
-                className="w-full text-xs bg-[#FAF8F5] border border-[#EAE6DF] rounded-xl px-3.5 py-2.5 text-[#1A2B48] placeholder-[#1A2B48]/40 focus:outline-hidden focus:border-[#FF8C73] focus:ring-1 focus:ring-[#FF8C73]"
+                className="w-full text-xs bg-wash border border-line rounded-xl px-3.5 py-2.5 text-ink placeholder-ink/40 focus:outline-hidden focus:border-coral focus:ring-1 focus:ring-coral"
               />
             </div>
 
             {/* Raw Script / Context Input */}
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-[#1A2B48] flex items-center justify-between">
+              <label className="text-xs font-bold text-ink flex items-center justify-between">
                 <span>Raw Script / Information (Optional)</span>
-                <span className="text-[10px] font-normal text-[#1A2B48]/50">Editorial raw material</span>
+                <span className="text-xs font-normal text-ink/70">Editorial raw material</span>
               </label>
               <textarea
                 rows={5}
                 value={rawScript}
                 onChange={(e) => setRawScript(e.target.value)}
                 placeholder="Paste talking points, research notes, rough draft, or client brief..."
-                className="w-full text-xs bg-[#FAF8F5] border border-[#EAE6DF] rounded-xl p-3 text-[#1A2B48] placeholder-[#1A2B48]/40 focus:outline-hidden focus:border-[#FF8C73] focus:ring-1 focus:ring-[#FF8C73]"
+                className="w-full text-xs bg-wash border border-line rounded-xl p-3 text-ink placeholder-ink/40 focus:outline-hidden focus:border-coral focus:ring-1 focus:ring-coral"
               />
             </div>
 
             {/* Test Mode Toggle */}
-            <div className="flex items-center justify-between p-3 rounded-xl bg-[#FAF8F5] border border-[#EAE6DF]">
+            <div className="flex items-center justify-between p-3 rounded-xl bg-wash border border-line">
               <div className="flex items-center gap-2">
-                <Sliders className="w-3.5 h-3.5 text-[#1A2B48]/70" />
-                <span className="text-xs font-bold text-[#1A2B48]">Deterministic Mock Mode</span>
+                <Sliders className="w-3.5 h-3.5 text-ink/70" />
+                <span className="text-xs font-bold text-ink">Use sample text (no Gemini key)</span>
               </div>
               <label className="relative inline-flex items-center cursor-pointer">
                 <input
@@ -489,7 +488,7 @@ export function ContentEngineView({
                   onChange={(e) => setIsTestMode(e.target.checked)}
                   className="sr-only peer"
                 />
-                <div className="w-9 h-5 bg-gray-200 peer-focus:outline-hidden rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#FF8C73]"></div>
+                <div className="w-9 h-5 bg-gray-200 peer-focus:outline-hidden rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-coral"></div>
               </label>
             </div>
 
@@ -514,16 +513,16 @@ export function ContentEngineView({
               <button
                 onClick={() => handleGenerateClick(false)}
                 disabled={loading}
-                className="w-full py-3 px-4 rounded-xl bg-[#1A2B48] hover:bg-[#253A5C] text-white text-xs font-bold transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full py-3 px-4 rounded-xl bg-ink hover:bg-ink-soft text-white text-xs font-bold transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {loading ? (
                   <>
-                    <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#FF8C73]" />
+                    <RefreshCw className="w-3.5 h-3.5 animate-spin text-coral-ink" />
                     <span>Authoring with Gemini...</span>
                   </>
                 ) : (
                   <>
-                    <Sparkles className="w-3.5 h-3.5 text-[#FF8C73]" />
+                    <Sparkles className="w-3.5 h-3.5 text-coral-ink" />
                     <span>Generate JodoCo Package</span>
                   </>
                 )}
@@ -532,38 +531,38 @@ export function ContentEngineView({
 
             {/* Editorial System V1 Quality Audit Card */}
             {content?.qualityEvaluation && (
-              <div className="p-3.5 rounded-xl bg-[#FAF8F5] border border-[#EAE6DF] space-y-2.5 mt-2">
+              <div className="p-3.5 rounded-xl bg-wash border border-line space-y-2.5 mt-2">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1.5">
-                    <ShieldCheck className="w-4 h-4 text-[#8FE3C0]" />
-                    <span className="text-xs font-bold text-[#1A2B48]">Editorial Quality Audit</span>
+                    <ShieldCheck className="w-4 h-4 text-mint" />
+                    <span className="text-xs font-bold text-ink">Editorial Quality Audit</span>
                   </div>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#1A2B48] text-white font-bold">
+                  <span className="text-xs font-mono px-2 py-0.5 rounded-full bg-ink text-white font-bold">
                     v{content.metadata.editorialVersion || '1.0'}
                   </span>
                 </div>
 
-                <div className="grid grid-cols-2 gap-1.5 text-[11px]">
-                  <div className="p-2 rounded-lg bg-white border border-[#EAE6DF] flex flex-col justify-between">
-                    <span className="text-[#1A2B48]/60 text-[10px]">Hook Tension</span>
-                    <span className="font-mono font-bold text-[#1A2B48]">
+                <div className="grid grid-cols-2 gap-1.5 text-xs">
+                  <div className="p-2 rounded-lg bg-white border border-line flex flex-col justify-between">
+                    <span className="text-ink/70 text-xs">Hook Tension</span>
+                    <span className="font-mono font-bold text-ink">
                       {content.qualityEvaluation.hookSpecificityScore}/10
                     </span>
                   </div>
-                  <div className="p-2 rounded-lg bg-white border border-[#EAE6DF] flex flex-col justify-between">
-                    <span className="text-[#1A2B48]/60 text-[10px]">Progression</span>
-                    <span className="font-mono font-bold text-[#1A2B48]">
+                  <div className="p-2 rounded-lg bg-white border border-line flex flex-col justify-between">
+                    <span className="text-ink/70 text-xs">Progression</span>
+                    <span className="font-mono font-bold text-ink">
                       {content.qualityEvaluation.informationProgressionScore}/10
                     </span>
                   </div>
-                  <div className="p-2 rounded-lg bg-white border border-[#EAE6DF] flex flex-col justify-between">
-                    <span className="text-[#1A2B48]/60 text-[10px]">Fidelity</span>
-                    <span className="font-mono font-bold text-[#1A2B48]">
+                  <div className="p-2 rounded-lg bg-white border border-line flex flex-col justify-between">
+                    <span className="text-ink/70 text-xs">Fidelity</span>
+                    <span className="font-mono font-bold text-ink">
                       {content.qualityEvaluation.sourceFidelityScore}/10
                     </span>
                   </div>
-                  <div className="p-2 rounded-lg bg-white border border-[#EAE6DF] flex flex-col justify-between">
-                    <span className="text-[#1A2B48]/60 text-[10px]">Anti-AI Tropes</span>
+                  <div className="p-2 rounded-lg bg-white border border-line flex flex-col justify-between">
+                    <span className="text-ink/70 text-xs">Anti-AI Tropes</span>
                     <span className="font-bold text-emerald-600 flex items-center gap-1">
                       <Check className="w-3 h-3" /> Passed
                     </span>
@@ -571,7 +570,7 @@ export function ContentEngineView({
                 </div>
 
                 {content.qualityEvaluation.editorialNotes && (
-                  <p className="text-[10px] text-[#1A2B48]/70 italic leading-relaxed pt-1 border-t border-[#EAE6DF]/60">
+                  <p className="text-xs text-ink/70 italic leading-relaxed pt-1 border-t border-line/60">
                     "{content.qualityEvaluation.editorialNotes}"
                   </p>
                 )}
@@ -583,14 +582,14 @@ export function ContentEngineView({
         {/* Right Column (7 Cols): Generated Package & Direct Editor */}
         <div className="lg:col-span-7 space-y-4">
           {/* Subtabs Bar with "Build Reel" Primary Button */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#FAF8F5] p-2 rounded-2xl border border-[#EAE6DF]">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-wash p-2 rounded-2xl border border-line">
             <div className="flex items-center gap-1.5">
               <button
                 onClick={() => setActiveSubTab('reel')}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   activeSubTab === 'reel'
-                    ? 'bg-[#FF8C73] text-white shadow-2xs'
-                    : 'text-[#1A2B48]/70 hover:text-[#1A2B48] hover:bg-black/5'
+                    ? 'bg-coral text-ink shadow-2xs'
+                    : 'text-ink/70 hover:text-ink hover:bg-black/5'
                 }`}
               >
                 <Film className="w-3.5 h-3.5" />
@@ -601,8 +600,8 @@ export function ContentEngineView({
                 onClick={() => setActiveSubTab('carousel')}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   activeSubTab === 'carousel'
-                    ? 'bg-[#B8A7EA] text-[#1A2B48] shadow-2xs font-black'
-                    : 'text-[#1A2B48]/70 hover:text-[#1A2B48] hover:bg-black/5'
+                    ? 'bg-lilac text-ink shadow-2xs font-bold'
+                    : 'text-ink/70 hover:text-ink hover:bg-black/5'
                 }`}
               >
                 <Layers className="w-3.5 h-3.5" />
@@ -613,8 +612,8 @@ export function ContentEngineView({
                 onClick={() => setActiveSubTab('raw_json')}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   activeSubTab === 'raw_json'
-                    ? 'bg-[#1A2B48] text-white shadow-2xs'
-                    : 'text-[#1A2B48]/70 hover:text-[#1A2B48] hover:bg-black/5'
+                    ? 'bg-ink text-white shadow-2xs'
+                    : 'text-ink/70 hover:text-ink hover:bg-black/5'
                 }`}
               >
                 <FileText className="w-3.5 h-3.5" />
@@ -627,7 +626,7 @@ export function ContentEngineView({
               <button
                 onClick={handleBuildCarouselClick}
                 disabled={!content}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FAF7F2] hover:bg-[#B8A7EA]/20 border border-[#EAE6DF] text-[#1A2B48] text-xs font-bold shadow-2xs transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-wash hover:bg-lilac/20 border border-line text-ink text-xs font-bold shadow-2xs transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 title="Send generated content into JodoCo Carousel Studio"
               >
                 <Layers className="w-3.5 h-3.5 text-[#6B46C1]" />
@@ -637,7 +636,7 @@ export function ContentEngineView({
               <button
                 onClick={handleBuildReelClick}
                 disabled={!content}
-                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-linear-to-r from-[#FF8C73] to-[#FF6B4A] hover:brightness-105 text-white text-xs font-bold shadow-xs transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-linear-to-r from-coral to-[#FF6B4A] hover:brightness-105 text-white text-xs font-bold shadow-xs transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 title="Send generated content into JodoCo Reel Player"
               >
                 <PlayCircle className="w-4 h-4" />
@@ -650,18 +649,18 @@ export function ContentEngineView({
           {activeSubTab === 'reel' && content && (
             <div className="space-y-4">
               {/* Reel Overview Card */}
-              <div className="bg-white border border-[#EAE6DF] rounded-2xl p-4 shadow-xs space-y-3">
+              <div className="bg-white border border-line rounded-2xl p-4 shadow-xs space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#FF8C73]/20 text-[#1A2B48] border border-[#FF8C73]/40">
+                  <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-coral/20 text-ink border border-coral/40">
                     Deliverable 1: Core Reel (9:16)
                   </span>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-mono text-[#1A2B48]/60">
+                    <span className="text-xs font-mono text-ink/70">
                       Est. Duration: {content.coreReel.totalEstimatedDuration}s
                     </span>
                     <button
                       onClick={handleBuildReelClick}
-                      className="px-2.5 py-1 rounded-lg bg-[#FF8C73] text-white text-[11px] font-bold hover:bg-[#FF7A5C] transition-colors cursor-pointer flex items-center gap-1"
+                      className="px-2.5 py-1 rounded-lg bg-coral text-ink text-xs font-bold hover:bg-coral-hover transition-colors cursor-pointer flex items-center gap-1"
                     >
                       <Film className="w-3 h-3" />
                       Build Reel
@@ -670,63 +669,63 @@ export function ContentEngineView({
                 </div>
 
                 <div>
-                  <label className="text-[11px] font-bold text-[#1A2B48]/60 block mb-1">Reel Title</label>
+                  <label className="text-xs font-bold text-ink/70 block mb-1">Reel Title</label>
                   <input
                     type="text"
                     value={content.coreReel.title}
                     onChange={(e) => handleUpdateReelTitle(e.target.value)}
-                    className="w-full text-sm font-bold text-[#1A2B48] bg-[#FAF8F5] border border-[#EAE6DF] px-3 py-1.5 rounded-xl focus:outline-hidden focus:border-[#FF8C73]"
+                    className="w-full text-sm font-bold text-ink bg-wash border border-line px-3 py-1.5 rounded-xl focus:outline-hidden focus:border-coral"
                   />
                 </div>
 
                 <div>
-                  <label className="text-[11px] font-bold text-[#1A2B48]/60 block mb-1">Hook Strategy</label>
+                  <label className="text-xs font-bold text-ink/70 block mb-1">Hook Strategy</label>
                   <input
                     type="text"
                     value={content.coreReel.hookStrategy}
                     onChange={(e) => handleUpdateHookStrategy(e.target.value)}
-                    className="w-full text-xs text-[#1A2B48] bg-[#FAF8F5] border border-[#EAE6DF] px-3 py-1.5 rounded-xl focus:outline-hidden focus:border-[#FF8C73]"
+                    className="w-full text-xs text-ink bg-wash border border-line px-3 py-1.5 rounded-xl focus:outline-hidden focus:border-coral"
                   />
                 </div>
               </div>
 
               {/* Phase 9 Global Visual Strategy & Continuity Card */}
               {content.visualDirection && (
-                <div className="bg-[#FAF8F5] border border-[#EAE6DF] rounded-2xl p-4 shadow-xs space-y-3">
+                <div className="bg-wash border border-line rounded-2xl p-4 shadow-xs space-y-3">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <Compass className="w-4 h-4 text-[#FF8C73]" />
-                      <span className="text-xs font-bold text-[#1A2B48]">
+                      <Compass className="w-4 h-4 text-coral-ink" />
+                      <span className="text-xs font-bold text-ink">
                         Project Visual Direction & Continuity
                       </span>
                     </div>
-                    <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-white border border-[#EAE6DF] text-[#1A2B48]/70">
+                    <span className="text-xs font-mono font-bold px-2 py-0.5 rounded-md bg-white border border-line text-ink/70">
                       {content.visualDirection.aestheticStyle || 'Cinematic D2C'}
                     </span>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-                    <div className="bg-white p-2.5 rounded-xl border border-[#EAE6DF]/70">
-                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-0.5">
+                    <div className="bg-white p-2.5 rounded-xl border border-line/70">
+                      <span className="text-xs font-bold text-slate-400 block mb-0.5">
                         Color Mood
                       </span>
-                      <p className="text-xs font-medium text-[#1A2B48] line-clamp-2">
+                      <p className="text-xs font-medium text-ink line-clamp-2">
                         {content.visualDirection.colorMood || 'High-contrast studio lighting with warm accents'}
                       </p>
                     </div>
-                    <div className="bg-white p-2.5 rounded-xl border border-[#EAE6DF]/70">
-                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-0.5">
+                    <div className="bg-white p-2.5 rounded-xl border border-line/70">
+                      <span className="text-xs font-bold text-slate-400 block mb-0.5">
                         Lighting & Atmosphere
                       </span>
-                      <p className="text-xs font-medium text-[#1A2B48] line-clamp-2">
+                      <p className="text-xs font-medium text-ink line-clamp-2">
                         {content.visualDirection.lighting || 'Volumetric natural key light with soft depth of field'}
                       </p>
                     </div>
-                    <div className="bg-white p-2.5 rounded-xl border border-[#EAE6DF]/70">
-                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-0.5">
+                    <div className="bg-white p-2.5 rounded-xl border border-line/70">
+                      <span className="text-xs font-bold text-slate-400 block mb-0.5">
                         Composition & Safe Zones
                       </span>
-                      <p className="text-xs font-medium text-[#1A2B48] line-clamp-2">
+                      <p className="text-xs font-medium text-ink line-clamp-2">
                         {content.visualDirection.safeZoneGuidance || 'Vertical 9:16 safe zone, center-weighted action'}
                       </p>
                     </div>
@@ -744,29 +743,29 @@ export function ContentEngineView({
                   return (
                     <div
                       key={scene.sceneIndex}
-                      className="bg-white border border-[#EAE6DF] rounded-2xl p-4 shadow-xs space-y-3 transition-all"
+                      className="bg-white border border-line rounded-2xl p-4 shadow-xs space-y-3 transition-all"
                     >
                       {/* Scene Header Row */}
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
-                          <span className="w-6 h-6 rounded-full bg-[#1A2B48] text-white text-xs font-bold flex items-center justify-center">
+                          <span className="w-6 h-6 rounded-full bg-ink text-white text-xs font-bold flex items-center justify-center">
                             {scene.sceneIndex}
                           </span>
                           <div>
                             <div className="flex items-center gap-2 flex-wrap">
-                              <span className="text-xs font-bold text-[#1A2B48]">
+                              <span className="text-xs font-bold text-ink">
                                 {scene.headline.mainText}
                               </span>
-                              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-[#FAF7F2] border border-[#EAE6DF] text-[#1A2B48]/70">
+                              <span className="text-xs font-mono px-1.5 py-0.5 rounded-md bg-wash border border-line text-ink/70">
                                 {scene.templateMapping}
                               </span>
                               {/* Visual Decision Pill */}
                               <span
-                                className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${
+                                className={`text-xs font-bold px-2 py-0.5 rounded-full border ${
                                   decision === 'ai_video'
-                                    ? 'bg-[#B8A7EA]/25 text-[#1A2B48] border-[#B8A7EA]'
+                                    ? 'bg-lilac/25 text-ink border-lilac'
                                     : decision === 'static_graphic'
-                                    ? 'bg-[#8FE3C0]/25 text-[#1A2B48] border-[#8FE3C0]'
+                                    ? 'bg-mint/25 text-ink border-mint'
                                     : decision === 'text_only'
                                     ? 'bg-amber-100 text-amber-900 border-amber-300'
                                     : decision === 'b_roll'
@@ -777,7 +776,7 @@ export function ContentEngineView({
                                 {decision.replace('_', ' ')}
                               </span>
                             </div>
-                            <span className="text-[10px] text-[#1A2B48]/60">
+                            <span className="text-xs text-ink/70">
                               Type: {scene.sceneType} • {scene.targetDuration}s
                             </span>
                           </div>
@@ -785,7 +784,7 @@ export function ContentEngineView({
 
                         <button
                           onClick={() => toggleSceneExpand(scene.sceneIndex)}
-                          className="p-1 rounded-lg hover:bg-black/5 text-[#1A2B48]/60 cursor-pointer"
+                          className="p-1 rounded-lg hover:bg-black/5 text-ink/70 cursor-pointer"
                         >
                           {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                         </button>
@@ -793,11 +792,11 @@ export function ContentEngineView({
 
                       {/* Scene Detail Body (Collapsible / Editable) */}
                       {isExpanded && (
-                        <div className="pt-2 border-t border-[#EAE6DF] space-y-3 text-xs">
+                        <div className="pt-2 border-t border-line space-y-3 text-xs">
                           {/* Headline & Subhead Inputs */}
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             <div>
-                              <label className="text-[10px] font-bold text-[#1A2B48]/60 block mb-0.5">
+                              <label className="text-xs font-bold text-ink/70 block mb-0.5">
                                 On-Screen Headline
                               </label>
                               <input
@@ -809,12 +808,12 @@ export function ContentEngineView({
                                     headline: { ...s.headline, mainText: e.target.value },
                                   }))
                                 }
-                                className="w-full px-2.5 py-1.5 bg-[#FAF8F5] border border-[#EAE6DF] rounded-lg text-xs font-bold text-[#1A2B48]"
+                                className="w-full px-2.5 py-1.5 bg-wash border border-line rounded-lg text-xs font-bold text-ink"
                               />
                             </div>
 
                             <div>
-                              <label className="text-[10px] font-bold text-[#1A2B48]/60 block mb-0.5">
+                              <label className="text-xs font-bold text-ink/70 block mb-0.5">
                                 Subtitle / Supporting Text
                               </label>
                               <input
@@ -826,15 +825,15 @@ export function ContentEngineView({
                                     headline: { ...s.headline, subText: e.target.value },
                                   }))
                                 }
-                                className="w-full px-2.5 py-1.5 bg-[#FAF8F5] border border-[#EAE6DF] rounded-lg text-xs text-[#1A2B48]"
+                                className="w-full px-2.5 py-1.5 bg-wash border border-line rounded-lg text-xs text-ink"
                               />
                             </div>
                           </div>
 
                           {/* Voiceover Script */}
                           <div>
-                            <label className="text-[10px] font-bold text-[#1A2B48]/60 flex items-center gap-1 mb-0.5">
-                              <Volume2 className="w-3 h-3 text-[#FF8C73]" />
+                            <label className="text-xs font-bold text-ink/70 flex items-center gap-1 mb-0.5">
+                              <Volume2 className="w-3 h-3 text-coral-ink" />
                               Voiceover Script
                             </label>
                             <textarea
@@ -846,16 +845,16 @@ export function ContentEngineView({
                                   voiceoverScript: e.target.value,
                                 }))
                               }
-                              className="w-full px-2.5 py-1.5 bg-[#FAF8F5] border border-[#EAE6DF] rounded-lg text-xs font-medium text-[#1A2B48]"
+                              className="w-full px-2.5 py-1.5 bg-wash border border-line rounded-lg text-xs font-medium text-ink"
                             />
                           </div>
 
                           {/* Phase 9 Visual Intelligence Box */}
-                          <div className="bg-[#FAF7F2] p-3 rounded-xl border border-[#EAE6DF] space-y-2.5">
+                          <div className="bg-wash p-3 rounded-xl border border-line space-y-2.5">
                             <div className="flex items-center justify-between flex-wrap gap-2">
                               <div className="flex items-center gap-1.5">
-                                <Compass className="w-3.5 h-3.5 text-[#FF8C73]" />
-                                <span className="text-[11px] font-bold text-[#1A2B48]">
+                                <Compass className="w-3.5 h-3.5 text-coral-ink" />
+                                <span className="text-xs font-bold text-ink">
                                   Editorial Visual Intelligence
                                 </span>
                               </div>
@@ -870,7 +869,7 @@ export function ContentEngineView({
                                       visualDecision: e.target.value as any,
                                     }))
                                   }
-                                  className="text-[10px] font-bold px-2 py-1 bg-white border border-[#EAE6DF] rounded-md text-[#1A2B48] cursor-pointer"
+                                  className="text-xs font-bold px-2 py-1 bg-white border border-line rounded-md text-ink cursor-pointer"
                                 >
                                   <option value="ai_video">AI Video (Veo 3.1)</option>
                                   <option value="static_graphic">Static Graphic</option>
@@ -888,7 +887,7 @@ export function ContentEngineView({
                                       visualPriority: e.target.value as any,
                                     }))
                                   }
-                                  className="text-[10px] font-bold px-2 py-1 bg-white border border-[#EAE6DF] rounded-md text-[#1A2B48] cursor-pointer"
+                                  className="text-xs font-bold px-2 py-1 bg-white border border-line rounded-md text-ink cursor-pointer"
                                 >
                                   <option value="high">High Priority</option>
                                   <option value="medium">Med Priority</option>
@@ -899,28 +898,28 @@ export function ContentEngineView({
 
                             {/* Editorial Reason */}
                             {scene.visualReason && (
-                              <div className="text-[11px] text-[#1A2B48]/80 bg-white/60 p-2 rounded-lg border border-[#EAE6DF]/60">
-                                <span className="font-bold text-[#1A2B48] mr-1">Editorial Reason:</span>
+                              <div className="text-xs text-ink/80 bg-white/60 p-2 rounded-lg border border-line/60">
+                                <span className="font-bold text-ink mr-1">Editorial Reason:</span>
                                 <span>{scene.visualReason}</span>
                               </div>
                             )}
 
                             {/* Visual Concept */}
                             <div>
-                              <span className="text-[10px] font-bold text-[#1A2B48] flex items-center gap-1">
-                                <Palette className="w-3 h-3 text-[#8FE3C0]" />
+                              <span className="text-xs font-bold text-ink flex items-center gap-1">
+                                <Palette className="w-3 h-3 text-mint" />
                                 Visual Concept & Direction:
                               </span>
-                              <p className="text-[11px] text-[#1A2B48]/80 mt-0.5">
+                              <p className="text-xs text-ink/80 mt-0.5">
                                 {scene.visualMetadata.visualConcept}
                               </p>
                             </div>
 
                             {/* Production Veo Prompt */}
                             {(scene.visualPrompt || scene.visualMetadata.aiVideoPrompt) && (
-                              <div className="pt-1.5 border-t border-[#EAE6DF]/70">
-                                <span className="text-[10px] font-bold text-[#1A2B48] flex items-center gap-1">
-                                  <Video className="w-3 h-3 text-[#B8A7EA]" />
+                              <div className="pt-1.5 border-t border-line/70">
+                                <span className="text-xs font-bold text-ink flex items-center gap-1">
+                                  <Video className="w-3 h-3 text-lilac" />
                                   Production Veo 3.1 Prompt:
                                 </span>
                                 <input
@@ -933,12 +932,12 @@ export function ContentEngineView({
                                       visualMetadata: { ...s.visualMetadata, aiVideoPrompt: e.target.value },
                                     }))
                                   }
-                                  className="w-full mt-1 px-2 py-1 bg-white border border-[#EAE6DF] rounded-md text-[11px] text-[#1A2B48]"
+                                  className="w-full mt-1 px-2 py-1 bg-white border border-line rounded-md text-xs text-ink"
                                 />
                               </div>
                             )}
 
-                            <div className="flex flex-wrap gap-2 pt-1 text-[10px] font-mono text-[#1A2B48]/60">
+                            <div className="flex flex-wrap gap-2 pt-1 text-xs font-mono text-ink/70">
                               <span>Motion: {scene.visualMetadata.motionStyle}</span>
                               <span>•</span>
                               <span>Shot: {scene.visualMetadata.shotType}</span>
@@ -959,18 +958,18 @@ export function ContentEngineView({
           {activeSubTab === 'carousel' && content && (
             <div className="space-y-4">
               {/* Carousel Overview Card */}
-              <div className="bg-white border border-[#EAE6DF] rounded-2xl p-4 shadow-xs space-y-3">
+              <div className="bg-white border border-line rounded-2xl p-4 shadow-xs space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#B8A7EA]/30 text-[#1A2B48] border border-[#B8A7EA]/50">
+                  <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-lilac/30 text-ink border border-lilac/50">
                     Deliverable 2: Strategic Carousel Deck
                   </span>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-mono text-[#1A2B48]/60">
+                    <span className="text-xs font-mono text-ink/70">
                       {content.carousel.slides.length} Slides Total
                     </span>
                     <button
                       onClick={handleBuildCarouselClick}
-                      className="px-2.5 py-1 rounded-lg bg-[#6B46C1] text-white text-[11px] font-bold hover:bg-[#5B37B0] transition-colors cursor-pointer flex items-center gap-1"
+                      className="px-2.5 py-1 rounded-lg bg-[#6B46C1] text-white text-xs font-bold hover:bg-[#5B37B0] transition-colors cursor-pointer flex items-center gap-1"
                     >
                       <Layers className="w-3 h-3" />
                       Build Carousel
@@ -979,22 +978,22 @@ export function ContentEngineView({
                 </div>
 
                 <div>
-                  <label className="text-[11px] font-bold text-[#1A2B48]/60 block mb-1">Carousel Title</label>
+                  <label className="text-xs font-bold text-ink/70 block mb-1">Carousel Title</label>
                   <input
                     type="text"
                     value={content.carousel.title}
                     onChange={(e) => handleUpdateCarouselTitle(e.target.value)}
-                    className="w-full text-sm font-bold text-[#1A2B48] bg-[#FAF8F5] border border-[#EAE6DF] px-3 py-1.5 rounded-xl focus:outline-hidden focus:border-[#B8A7EA]"
+                    className="w-full text-sm font-bold text-ink bg-wash border border-line px-3 py-1.5 rounded-xl focus:outline-hidden focus:border-lilac"
                   />
                 </div>
 
                 <div>
-                  <label className="text-[11px] font-bold text-[#1A2B48]/60 block mb-1">Hook Angle</label>
+                  <label className="text-xs font-bold text-ink/70 block mb-1">Hook Angle</label>
                   <input
                     type="text"
                     value={content.carousel.hookAngle}
                     onChange={(e) => handleUpdateCarouselHookAngle(e.target.value)}
-                    className="w-full text-xs text-[#1A2B48] bg-[#FAF8F5] border border-[#EAE6DF] px-3 py-1.5 rounded-xl focus:outline-hidden focus:border-[#B8A7EA]"
+                    className="w-full text-xs text-ink bg-wash border border-line px-3 py-1.5 rounded-xl focus:outline-hidden focus:border-lilac"
                   />
                 </div>
               </div>
@@ -1004,71 +1003,71 @@ export function ContentEngineView({
                 {content.carousel.slides.map((slide) => (
                   <div
                     key={slide.slideNumber}
-                    className="bg-white border border-[#EAE6DF] rounded-2xl p-4 shadow-xs space-y-2.5"
+                    className="bg-white border border-line rounded-2xl p-4 shadow-xs space-y-2.5"
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <span className="w-5 h-5 rounded-md bg-[#B8A7EA] text-[#1A2B48] text-xs font-black flex items-center justify-center">
+                        <span className="w-5 h-5 rounded-md bg-lilac text-ink text-xs font-bold flex items-center justify-center">
                           {slide.slideNumber}
                         </span>
-                        <span className="text-xs font-bold text-[#1A2B48]">
+                        <span className="text-xs font-bold text-ink">
                           Slide {slide.slideNumber} ({slide.role})
                         </span>
                       </div>
                       {slide.calloutBadge && (
-                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#D1F2EB] text-[#1A2B48] border border-[#B3E5DB]">
+                        <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-mint-soft text-ink border border-mint">
                           {slide.calloutBadge}
                         </span>
                       )}
                     </div>
 
                     <div>
-                      <label className="text-[10px] font-bold text-[#1A2B48]/60 block mb-0.5">Headline</label>
+                      <label className="text-xs font-bold text-ink/70 block mb-0.5">Headline</label>
                       <input
                         type="text"
                         value={slide.headline}
                         onChange={(e) =>
                           handleUpdateSlide(slide.slideNumber, (s) => ({ ...s, headline: e.target.value }))
                         }
-                        className="w-full px-2.5 py-1.5 bg-[#FAF8F5] border border-[#EAE6DF] rounded-lg text-xs font-bold text-[#1A2B48]"
+                        className="w-full px-2.5 py-1.5 bg-wash border border-line rounded-lg text-xs font-bold text-ink"
                       />
                     </div>
 
                     {slide.subHeadline && (
                       <div>
-                        <label className="text-[10px] font-bold text-[#1A2B48]/60 block mb-0.5">Subheadline</label>
+                        <label className="text-xs font-bold text-ink/70 block mb-0.5">Subheadline</label>
                         <input
                           type="text"
                           value={slide.subHeadline}
                           onChange={(e) =>
                             handleUpdateSlide(slide.slideNumber, (s) => ({ ...s, subHeadline: e.target.value }))
                           }
-                          className="w-full px-2.5 py-1.5 bg-[#FAF8F5] border border-[#EAE6DF] rounded-lg text-xs text-[#1A2B48]"
+                          className="w-full px-2.5 py-1.5 bg-wash border border-line rounded-lg text-xs text-ink"
                         />
                       </div>
                     )}
 
                     {slide.bodyCopy && (
                       <div>
-                        <label className="text-[10px] font-bold text-[#1A2B48]/60 block mb-0.5">Body Copy</label>
+                        <label className="text-xs font-bold text-ink/70 block mb-0.5">Body Copy</label>
                         <textarea
                           rows={2}
                           value={slide.bodyCopy}
                           onChange={(e) =>
                             handleUpdateSlide(slide.slideNumber, (s) => ({ ...s, bodyCopy: e.target.value }))
                           }
-                          className="w-full px-2.5 py-1.5 bg-[#FAF8F5] border border-[#EAE6DF] rounded-lg text-xs text-[#1A2B48]"
+                          className="w-full px-2.5 py-1.5 bg-wash border border-line rounded-lg text-xs text-ink"
                         />
                       </div>
                     )}
 
                     {slide.bulletPoints && slide.bulletPoints.length > 0 && (
-                      <div className="bg-[#FAF7F2] p-2.5 rounded-xl border border-[#EAE6DF]">
-                        <span className="text-[10px] font-bold text-[#1A2B48] block mb-1">Key Takeaways:</span>
+                      <div className="bg-wash p-2.5 rounded-xl border border-line">
+                        <span className="text-xs font-bold text-ink block mb-1">Key Takeaways:</span>
                         <ul className="space-y-1">
                           {slide.bulletPoints.map((b, bIdx) => (
-                            <li key={bIdx} className="text-xs text-[#1A2B48]/85 flex items-start gap-1.5">
-                              <span className="text-[#FF8C73]">•</span>
+                            <li key={bIdx} className="text-xs text-ink/85 flex items-start gap-1.5">
+                              <span className="text-coral-ink">•</span>
                               <span>{b}</span>
                             </li>
                           ))}
@@ -1077,7 +1076,7 @@ export function ContentEngineView({
                     )}
 
                     {slide.footerCta && (
-                      <div className="flex items-center justify-end text-[11px] font-bold text-[#FF8C73] gap-1">
+                      <div className="flex items-center justify-end text-xs font-bold text-coral-ink gap-1">
                         <span>{slide.footerCta}</span>
                         <ArrowRight className="w-3 h-3" />
                       </div>
@@ -1090,12 +1089,12 @@ export function ContentEngineView({
 
           {/* Tab 3: Raw JSON Inspector */}
           {activeSubTab === 'raw_json' && content && (
-            <div className="bg-white border border-[#EAE6DF] rounded-2xl p-4 shadow-xs space-y-2">
+            <div className="bg-white border border-line rounded-2xl p-4 shadow-xs space-y-2">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-bold text-[#1A2B48]">JodoCoGeneratedContent (Validated Payload)</span>
-                <span className="font-mono text-[#1A2B48]/60">v{content.metadata.contentModelVersion}</span>
+                <span className="font-bold text-ink">JodoCoGeneratedContent (Validated Payload)</span>
+                <span className="font-mono text-ink/70">v{content.metadata.contentModelVersion}</span>
               </div>
-              <pre className="p-3 bg-[#1A2B48] text-[#8FE3C0] rounded-xl text-[11px] font-mono overflow-x-auto max-h-[600px] leading-relaxed">
+              <pre className="p-3 bg-ink text-mint rounded-xl text-xs font-mono overflow-x-auto max-h-[600px] leading-relaxed">
                 {JSON.stringify(content, null, 2)}
               </pre>
             </div>
@@ -1106,13 +1105,13 @@ export function ContentEngineView({
       {/* Confirmation Modal: Regenerate Content */}
       {confirmRegenOpen && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-          <div className="bg-white border border-[#1A2B48]/10 rounded-2xl p-6 max-w-md w-full shadow-2xl animate-in fade-in zoom-in-95">
+          <div className="bg-white border border-ink/10 rounded-2xl p-6 max-w-md w-full shadow-lg animate-in fade-in zoom-in-95">
             <div className="flex items-center gap-3 mb-4">
               <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold">
                 <Sparkles className="w-5 h-5 text-amber-600" />
               </div>
               <div>
-                <h3 className="text-base font-black text-[#1A2B48]">
+                <h3 className="text-base font-bold text-ink">
                   Regenerate Content Model?
                 </h3>
                 <p className="text-xs text-slate-500">
@@ -1134,7 +1133,7 @@ export function ContentEngineView({
               </button>
               <button
                 onClick={() => executeGenerate()}
-                className="px-4 py-2 rounded-xl bg-[#1A2B48] text-white text-xs font-bold shadow-xs hover:bg-[#1A2B48]/90 transition-all cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-ink text-white text-xs font-bold shadow-xs hover:bg-ink/90 transition-all cursor-pointer"
               >
                 Confirm & Generate
               </button>
@@ -1146,13 +1145,13 @@ export function ContentEngineView({
       {/* Confirmation Modal: Build Reel */}
       {confirmBuildReelOpen && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-          <div className="bg-white border border-[#1A2B48]/10 rounded-2xl p-6 max-w-md w-full shadow-2xl animate-in fade-in zoom-in-95">
+          <div className="bg-white border border-ink/10 rounded-2xl p-6 max-w-md w-full shadow-lg animate-in fade-in zoom-in-95">
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-xl bg-[#FF8C73]/20 text-[#FF8C73] flex items-center justify-center font-bold">
+              <div className="w-10 h-10 rounded-xl bg-coral/20 text-coral-ink flex items-center justify-center font-bold">
                 <Film className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-base font-black text-[#1A2B48]">
+                <h3 className="text-base font-bold text-ink">
                   Rebuild Reel Timeline?
                 </h3>
                 <p className="text-xs text-slate-500">
@@ -1174,7 +1173,7 @@ export function ContentEngineView({
               </button>
               <button
                 onClick={executeBuildReel}
-                className="px-4 py-2 rounded-xl bg-[#FF8C73] text-white text-xs font-bold shadow-xs hover:bg-[#FF7A5C] transition-all cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-coral text-ink text-xs font-bold shadow-xs hover:bg-coral-hover transition-all cursor-pointer"
               >
                 Rebuild Reel Timeline
               </button>
@@ -1186,13 +1185,13 @@ export function ContentEngineView({
       {/* Confirmation Modal: Build Carousel */}
       {confirmBuildCarouselOpen && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-          <div className="bg-white border border-[#1A2B48]/10 rounded-2xl p-6 max-w-md w-full shadow-2xl animate-in fade-in zoom-in-95">
+          <div className="bg-white border border-ink/10 rounded-2xl p-6 max-w-md w-full shadow-lg animate-in fade-in zoom-in-95">
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-xl bg-[#B8A7EA]/25 text-[#1A2B48] flex items-center justify-center font-bold">
+              <div className="w-10 h-10 rounded-xl bg-lilac/25 text-ink flex items-center justify-center font-bold">
                 <Layers className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-base font-black text-[#1A2B48]">
+                <h3 className="text-base font-bold text-ink">
                   Rebuild Carousel Deck?
                 </h3>
                 <p className="text-xs text-slate-500">
@@ -1214,7 +1213,7 @@ export function ContentEngineView({
               </button>
               <button
                 onClick={executeBuildCarousel}
-                className="px-4 py-2 rounded-xl bg-[#1A2B48] text-white text-xs font-bold shadow-xs hover:bg-[#1A2B48]/90 transition-all cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-ink text-white text-xs font-bold shadow-xs hover:bg-ink/90 transition-all cursor-pointer"
               >
                 Rebuild Carousel Deck
               </button>

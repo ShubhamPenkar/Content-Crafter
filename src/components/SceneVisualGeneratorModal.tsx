@@ -224,22 +224,22 @@ export const SceneVisualGeneratorModal: React.FC<SceneVisualGeneratorModalProps>
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs overflow-y-auto">
-      <div className="w-full max-w-2xl rounded-3xl bg-white p-6 shadow-2xl border border-[#EAE6DF] space-y-5 my-8">
+      <div className="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-lg border border-line space-y-5 my-8">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[#EAE6DF] pb-4">
+        <div className="flex items-center justify-between border-b border-line pb-4">
           <div className="flex items-center gap-3">
             <div
-              className="w-9 h-9 rounded-xl flex items-center justify-center font-black text-sm text-[#1A2B48] shadow-xs"
+              className="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-sm text-ink shadow-xs"
               style={{ backgroundColor: scene.colorTheme.accent }}
             >
               0{scene.id}
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-base font-bold text-[#1A2B48] font-heading">
+                <h3 className="text-base font-bold text-ink font-heading">
                   AI Visual Generator • Scene {scene.id}: {scene.name}
                 </h3>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#8FE3C0]/25 text-[#1A2B48] border border-[#8FE3C0]/40">
+                <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-mint/25 text-ink border border-mint/40">
                   Veo 3.1 (9:16)
                 </span>
               </div>
@@ -257,14 +257,14 @@ export const SceneVisualGeneratorModal: React.FC<SceneVisualGeneratorModalProps>
         </div>
 
         {/* Versioning & Pipeline Banner */}
-        <div className="p-3 rounded-2xl bg-[#FAF8F5] border border-[#EAE6DF] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+        <div className="p-3 rounded-2xl bg-wash border border-line flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#8FE3C0] animate-pulse" />
+            <span className="w-2.5 h-2.5 rounded-full bg-mint animate-pulse" />
             <div>
-              <span className="font-bold text-[#1A2B48]">
+              <span className="font-bold text-ink">
                 {currentAsset ? `Current Active: v${currentAsset.version || 1} (${currentAsset.status || 'reviewing'})` : 'No AI Visual Attached (Vector Fallback)'}
               </span>
-              <span className="text-slate-500 block text-[11px]">
+              <span className="text-slate-500 block text-xs">
                 Generating will create <strong>Version {nextVersionNumber}</strong> in <span className="text-amber-700 font-semibold">Reviewing</span> state.
               </span>
             </div>
@@ -276,8 +276,8 @@ export const SceneVisualGeneratorModal: React.FC<SceneVisualGeneratorModalProps>
               onClick={() => setActiveTab('generate')}
               className={`px-3 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                 activeTab === 'generate'
-                  ? 'bg-[#1A2B48] text-white shadow-2xs'
-                  : 'bg-white border border-[#EAE6DF] text-[#1A2B48] hover:bg-slate-50'
+                  ? 'bg-ink text-white shadow-2xs'
+                  : 'bg-white border border-line text-ink hover:bg-slate-50'
               }`}
             >
               Generate v{nextVersionNumber}
@@ -288,8 +288,8 @@ export const SceneVisualGeneratorModal: React.FC<SceneVisualGeneratorModalProps>
                 onClick={() => setActiveTab('history')}
                 className={`px-3 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                   activeTab === 'history'
-                    ? 'bg-[#1A2B48] text-white shadow-2xs'
-                    : 'bg-white border border-[#EAE6DF] text-[#1A2B48] hover:bg-slate-50'
+                    ? 'bg-ink text-white shadow-2xs'
+                    : 'bg-white border border-line text-ink hover:bg-slate-50'
                 }`}
               >
                 Version History ({sceneHistoryAssets.length})
@@ -302,10 +302,10 @@ export const SceneVisualGeneratorModal: React.FC<SceneVisualGeneratorModalProps>
           /* Scene Version History List */
           <div className="space-y-3 max-h-[400px] overflow-y-auto pr-1">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-[#1A2B48]">
+              <span className="text-xs font-bold text-ink">
                 Previous Versions for Scene {scene.id} ({sceneHistoryAssets.length} total)
               </span>
-              <span className="text-[11px] text-slate-500">
+              <span className="text-xs text-slate-500">
                 Assets are preserved across revisions.
               </span>
             </div>
@@ -318,7 +318,7 @@ export const SceneVisualGeneratorModal: React.FC<SceneVisualGeneratorModalProps>
                     className={`p-3 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs ${
                       isCurrent
                         ? 'bg-emerald-50/50 border-emerald-300 ring-1 ring-emerald-300'
-                        : 'bg-[#FAF8F5] border-[#EAE6DF]'
+                        : 'bg-wash border-line'
                     }`}
                   >
                     <div className="flex items-center gap-3">
@@ -329,17 +329,17 @@ export const SceneVisualGeneratorModal: React.FC<SceneVisualGeneratorModalProps>
                           playsInline
                           className="w-full h-full object-cover"
                         />
-                        <span className="absolute bottom-1 right-1 text-[9px] font-mono bg-black/75 text-white px-1 rounded">
+                        <span className="absolute bottom-1 right-1 text-xs font-mono bg-black/75 text-white px-1 rounded">
                           v{histAsset.version || 1}
                         </span>
                       </div>
                       <div className="space-y-1 min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="font-bold text-[#1A2B48] font-heading truncate">
+                          <span className="font-bold text-ink font-heading truncate">
                             {histAsset.name}
                           </span>
                           <span
-                            className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase ${
+                            className={`px-2 py-0.5 rounded-md text-xs font-bold ${
                               histAsset.status === 'approved'
                                 ? 'bg-emerald-100 text-emerald-800'
                                 : histAsset.status === 'rejected'
@@ -352,15 +352,15 @@ export const SceneVisualGeneratorModal: React.FC<SceneVisualGeneratorModalProps>
                             {histAsset.status || 'reviewing'}
                           </span>
                           {isCurrent && (
-                            <span className="px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[10px] font-bold">
+                            <span className="px-2 py-0.5 rounded-md bg-emerald-600 text-white text-xs font-bold">
                               Active
                             </span>
                           )}
                         </div>
-                        <p className="text-[11px] text-slate-500 font-mono truncate max-w-md">
+                        <p className="text-xs text-slate-500 font-mono truncate max-w-md">
                           {histAsset.prompt || histAsset.sourcePrompt}
                         </p>
-                        <span className="text-[10px] text-slate-400 block">
+                        <span className="text-xs text-slate-400 block">
                           Generated: {new Date(histAsset.createdAt).toLocaleString()} • {histAsset.generationModel || 'Veo 3.1'}
                         </span>
                       </div>
@@ -382,7 +382,7 @@ export const SceneVisualGeneratorModal: React.FC<SceneVisualGeneratorModalProps>
                             );
                             onClose();
                           }}
-                          className="px-3 py-1.5 rounded-xl bg-[#1A2B48] hover:bg-[#253D66] text-white font-bold text-xs cursor-pointer shadow-2xs transition-colors"
+                          className="px-3 py-1.5 rounded-xl bg-ink hover:bg-ink-soft text-white font-bold text-xs cursor-pointer shadow-2xs transition-colors"
                         >
                           Revert to v{histAsset.version || 1}
                         </button>
@@ -398,18 +398,18 @@ export const SceneVisualGeneratorModal: React.FC<SceneVisualGeneratorModalProps>
           <>
             {/* Phase 9 Visual Intelligence Recommendation Banner */}
             {scene.visualDecision && (
-              <div className="p-3.5 rounded-2xl bg-[#FAF8F5] border border-[#EAE6DF] space-y-2">
+              <div className="p-3.5 rounded-2xl bg-wash border border-line space-y-2">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1.5">
-                    <Compass className="w-4 h-4 text-[#FF8C73]" />
-                    <span className="text-xs font-bold text-[#1A2B48]">Editorial Visual Intelligence</span>
+                    <Compass className="w-4 h-4 text-coral-ink" />
+                    <span className="text-xs font-bold text-ink">Editorial Visual Intelligence</span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${
+                    <span className={`text-xs font-bold px-2 py-0.5 rounded-full border ${
                       scene.visualDecision === 'ai_video'
-                        ? 'bg-[#B8A7EA]/25 text-[#1A2B48] border-[#B8A7EA]'
+                        ? 'bg-lilac/25 text-ink border-lilac'
                         : scene.visualDecision === 'static_graphic'
-                        ? 'bg-[#8FE3C0]/25 text-[#1A2B48] border-[#8FE3C0]'
+                        ? 'bg-mint/25 text-ink border-mint'
                         : scene.visualDecision === 'text_only'
                         ? 'bg-amber-100 text-amber-900 border-amber-300'
                         : 'bg-slate-100 text-slate-700 border-slate-300'
@@ -417,9 +417,9 @@ export const SceneVisualGeneratorModal: React.FC<SceneVisualGeneratorModalProps>
                       Decision: {scene.visualDecision.replace('_', ' ')}
                     </span>
                     {scene.visualPriority && (
-                      <span className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded-md ${
+                      <span className={`text-xs font-bold px-1.5 py-0.5 rounded-md ${
                         scene.visualPriority === 'high'
-                          ? 'bg-[#FF8C73]/20 text-[#FF6B4A]'
+                          ? 'bg-coral/20 text-coral-ink'
                           : 'bg-slate-200 text-slate-700'
                       }`}>
                         {scene.visualPriority} priority
@@ -428,7 +428,7 @@ export const SceneVisualGeneratorModal: React.FC<SceneVisualGeneratorModalProps>
                   </div>
                 </div>
                 {scene.visualReason && (
-                  <p className="text-xs text-[#1A2B48]/80 italic">
+                  <p className="text-xs text-ink/80 italic">
                     "{scene.visualReason}"
                   </p>
                 )}
@@ -436,17 +436,17 @@ export const SceneVisualGeneratorModal: React.FC<SceneVisualGeneratorModalProps>
             )}
 
             {/* Current Scene Context Card */}
-            <div className="bg-[#FAF8F5] border border-[#EAE6DF] rounded-2xl p-3.5 text-xs grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="bg-wash border border-line rounded-2xl p-3.5 text-xs grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
+                <span className="text-xs font-bold text-slate-400 block mb-1">
                   On-Screen Content
                 </span>
-                <p className="font-bold text-[#1A2B48] line-clamp-2">
+                <p className="font-bold text-ink line-clamp-2">
                   {scene.onScreenText.join(' • ')}
                 </p>
               </div>
               <div>
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
+                <span className="text-xs font-bold text-slate-400 block mb-1">
                   Voiceover Script
                 </span>
                 <p className="italic text-slate-600 line-clamp-2">"{scene.voiceover}"</p>
@@ -455,8 +455,8 @@ export const SceneVisualGeneratorModal: React.FC<SceneVisualGeneratorModalProps>
 
             {/* Style Presets */}
             <div>
-              <label className="block text-xs font-bold text-[#1A2B48] mb-2 flex items-center gap-1.5">
-                <Sliders className="w-3.5 h-3.5 text-[#FF8C73]" />
+              <label className="block text-xs font-bold text-ink mb-2 flex items-center gap-1.5">
+                <Sliders className="w-3.5 h-3.5 text-coral-ink" />
                 Cinematic Style Preset
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -468,13 +468,13 @@ export const SceneVisualGeneratorModal: React.FC<SceneVisualGeneratorModalProps>
                       onClick={() => setSelectedStyle(key)}
                       className={`p-2.5 rounded-xl border text-left text-xs font-bold transition-all cursor-pointer ${
                         selectedStyle === key
-                          ? 'border-[#1A2B48] bg-[#1A2B48] text-white shadow-xs'
+                          ? 'border-ink bg-ink text-white shadow-xs'
                           : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
                       }`}
                     >
                       <div className="flex items-center justify-between">
                         <span className="truncate">{val.label}</span>
-                        {selectedStyle === key && <CheckCircle2 className="w-3.5 h-3.5 text-[#8FE3C0]" />}
+                        {selectedStyle === key && <CheckCircle2 className="w-3.5 h-3.5 text-mint" />}
                       </div>
                     </button>
                   )
@@ -485,14 +485,14 @@ export const SceneVisualGeneratorModal: React.FC<SceneVisualGeneratorModalProps>
             {/* Prompt Input Area */}
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="block text-xs font-bold text-[#1A2B48] flex items-center gap-1.5">
-                  <Film className="w-3.5 h-3.5 text-[#8FE3C0]" />
+                <label className="block text-xs font-bold text-ink flex items-center gap-1.5">
+                  <Film className="w-3.5 h-3.5 text-mint" />
                   Veo 3.1 Generation Prompt (9:16 Vertical)
                 </label>
                 <button
                   type="button"
                   onClick={handleResetPrompt}
-                  className="text-[11px] font-bold text-[#FF8C73] hover:underline flex items-center gap-1 cursor-pointer"
+                  className="text-xs font-bold text-coral-ink hover:underline flex items-center gap-1 cursor-pointer"
                 >
                   <RotateCw className="w-3 h-3" />
                   Reset to Recommended
@@ -503,17 +503,17 @@ export const SceneVisualGeneratorModal: React.FC<SceneVisualGeneratorModalProps>
                 value={prompt}
                 onChange={(e) => setPrompt(e.target.value)}
                 placeholder="Detailed 9:16 vertical prompt for Veo 3.1..."
-                className="w-full text-xs bg-[#FAF8F5] border border-[#EAE6DF] rounded-2xl p-3 text-[#1A2B48] placeholder-slate-400 focus:outline-hidden focus:border-[#FF8C73] focus:ring-1 focus:ring-[#FF8C73]"
+                className="w-full text-xs bg-wash border border-line rounded-2xl p-3 text-ink placeholder-slate-400 focus:outline-hidden focus:border-coral focus:ring-1 focus:ring-coral"
               />
             </div>
 
             {/* Test Mode & Options */}
-            <div className="flex items-center justify-between p-3 rounded-2xl bg-[#FAF8F5] border border-[#EAE6DF]">
+            <div className="flex items-center justify-between p-3 rounded-2xl bg-wash border border-line">
               <div className="flex items-center gap-2">
-                <Zap className="w-3.5 h-3.5 text-[#FF8C73]" />
+                <Zap className="w-3.5 h-3.5 text-coral-ink" />
                 <div>
-                  <span className="text-xs font-bold text-[#1A2B48] block">Mock / Offline Mode</span>
-                  <span className="text-[10px] text-slate-500">
+                  <span className="text-xs font-bold text-ink block">Mock / Offline Mode</span>
+                  <span className="text-xs text-slate-500">
                     Generate instant realistic video without making live Veo API calls
                   </span>
                 </div>
@@ -525,21 +525,21 @@ export const SceneVisualGeneratorModal: React.FC<SceneVisualGeneratorModalProps>
                   onChange={(e) => setIsTestMode(e.target.checked)}
                   className="sr-only peer"
                 />
-                <div className="w-9 h-5 bg-gray-200 peer-focus:outline-hidden rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#FF8C73]"></div>
+                <div className="w-9 h-5 bg-gray-200 peer-focus:outline-hidden rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-coral"></div>
               </label>
             </div>
 
             {/* Progress & Status */}
             {generationStatus !== 'idle' && (
-              <div className="p-4 rounded-2xl bg-[#FAF8F5] border border-[#EAE6DF] space-y-3">
+              <div className="p-4 rounded-2xl bg-wash border border-line space-y-3">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-[#1A2B48] flex items-center gap-1.5">
+                  <span className="font-bold text-ink flex items-center gap-1.5">
                     {generationStatus === 'completed' ? (
                       <CheckCircle2 className="w-4 h-4 text-emerald-600" />
                     ) : generationStatus === 'failed' ? (
                       <AlertCircle className="w-4 h-4 text-rose-600" />
                     ) : (
-                      <RotateCw className="w-4 h-4 text-[#FF8C73] animate-spin" />
+                      <RotateCw className="w-4 h-4 text-coral-ink animate-spin" />
                     )}
                     {generationStatus === 'pending' && 'Queuing Veo Generation...'}
                     {generationStatus === 'processing' && 'Rendering 9:16 Video Asset...'}
@@ -551,7 +551,7 @@ export const SceneVisualGeneratorModal: React.FC<SceneVisualGeneratorModalProps>
 
                 <div className="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
                   <div
-                    className="bg-linear-to-r from-[#FF8C73] to-[#8FE3C0] h-2 transition-all duration-300 rounded-full"
+                    className="bg-linear-to-r from-coral to-mint h-2 transition-all duration-300 rounded-full"
                     style={{ width: `${progress}%` }}
                   />
                 </div>
@@ -565,11 +565,11 @@ export const SceneVisualGeneratorModal: React.FC<SceneVisualGeneratorModalProps>
             {/* Video Preview If Available */}
             {generatedVideoUrl && (
               <div className="space-y-2">
-                <span className="text-xs font-bold text-[#1A2B48] flex items-center gap-1.5">
-                  <Eye className="w-3.5 h-3.5 text-[#8FE3C0]" />
+                <span className="text-xs font-bold text-ink flex items-center gap-1.5">
+                  <Eye className="w-3.5 h-3.5 text-mint" />
                   Video Preview (9:16 Aspect)
                 </span>
-                <div className="relative rounded-2xl overflow-hidden bg-black aspect-9/16 max-h-[260px] mx-auto flex items-center justify-center border border-[#EAE6DF]">
+                <div className="relative rounded-2xl overflow-hidden bg-black aspect-9/16 max-h-[260px] mx-auto flex items-center justify-center border border-line">
                   <video
                     src={generatedVideoUrl}
                     controls
@@ -586,7 +586,7 @@ export const SceneVisualGeneratorModal: React.FC<SceneVisualGeneratorModalProps>
         )}
 
         {/* Modal Actions */}
-        <div className="flex items-center justify-between border-t border-[#EAE6DF] pt-4">
+        <div className="flex items-center justify-between border-t border-line pt-4">
           <div>
             {scene.videoUrl && (
               <button
@@ -623,16 +623,16 @@ export const SceneVisualGeneratorModal: React.FC<SceneVisualGeneratorModalProps>
                 type="button"
                 onClick={handleStartGeneration}
                 disabled={isSubmitting || !prompt.trim()}
-                className="px-5 py-2 rounded-xl bg-[#1A2B48] hover:bg-[#2A3F63] text-white text-xs font-bold shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                className="px-5 py-2 rounded-xl bg-ink hover:bg-[#2A3F63] text-white text-xs font-bold shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isSubmitting ? (
                   <>
-                    <RotateCw className="w-4 h-4 animate-spin text-[#FF8C73]" />
+                    <RotateCw className="w-4 h-4 animate-spin text-coral-ink" />
                     Generating...
                   </>
                 ) : (
                   <>
-                    <Sparkles className="w-4 h-4 text-[#FF8C73]" />
+                    <Sparkles className="w-4 h-4 text-coral-ink" />
                     Generate Veo Visual
                   </>
                 )}

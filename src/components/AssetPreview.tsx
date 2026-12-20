@@ -89,21 +89,21 @@ export const AssetPreview: React.FC<AssetPreviewProps> = ({
     switch (status) {
       case 'approved':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold">
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold">
             <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
             Approved
           </span>
         );
       case 'rejected':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-[11px] font-bold">
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold">
             <XCircle className="w-3.5 h-3.5 text-rose-600" />
             Rejected
           </span>
         );
       case 'archived':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 text-[11px] font-bold">
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold">
             <Archive className="w-3.5 h-3.5 text-slate-500" />
             Archived
           </span>
@@ -111,7 +111,7 @@ export const AssetPreview: React.FC<AssetPreviewProps> = ({
       case 'reviewing':
       default:
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-bold">
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold">
             <Clock className="w-3.5 h-3.5 text-amber-600" />
             Reviewing
           </span>
@@ -122,27 +122,27 @@ export const AssetPreview: React.FC<AssetPreviewProps> = ({
   const promptText = asset.prompt || asset.sourcePrompt || asset.visualPrompt || '';
 
   return (
-    <div className={`bg-white border border-[#EAE6DF] rounded-2xl overflow-hidden shadow-xs flex flex-col ${compact ? 'p-3' : 'p-5'} text-[#1A2B48]`}>
+    <div className={`bg-white border border-line rounded-2xl overflow-hidden shadow-xs flex flex-col ${compact ? 'p-3' : 'p-5'} text-ink`}>
       {/* Header Info */}
       <div className="flex items-start justify-between gap-3 mb-3">
         <div className="space-y-1 min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             {getStatusBadge(asset.status || 'reviewing')}
-            <span className="px-2 py-0.5 rounded-md bg-[#FAF8F5] border border-[#EAE6DF] font-mono font-black text-xs text-[#1A2B48]">
+            <span className="px-2 py-0.5 rounded-md bg-wash border border-line font-mono font-bold text-xs text-ink">
               v{asset.version || 1}
             </span>
             {asset.sceneId && (
-              <span className="px-2 py-0.5 rounded-md bg-[#1A2B48]/5 text-[#1A2B48] text-xs font-semibold">
+              <span className="px-2 py-0.5 rounded-md bg-ink/5 text-ink text-xs font-semibold">
                 Scene {asset.sceneId} {sceneName ? `• ${sceneName}` : ''}
               </span>
             )}
           </div>
-          <h4 className="font-bold text-sm text-[#1A2B48] truncate font-heading mt-1" title={asset.name}>
+          <h4 className="font-bold text-sm text-ink truncate font-heading mt-1" title={asset.name}>
             {asset.name}
           </h4>
         </div>
 
-        <div className="text-right text-[11px] text-slate-500 shrink-0 font-mono">
+        <div className="text-right text-xs text-slate-500 shrink-0 font-mono">
           {new Date(asset.createdAt).toLocaleDateString()}
         </div>
       </div>
@@ -165,7 +165,7 @@ export const AssetPreview: React.FC<AssetPreviewProps> = ({
             {/* Video Controls Overlay */}
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-between p-3 pointer-events-none">
               <div className="flex items-center justify-between pointer-events-auto">
-                <span className="px-2 py-0.5 rounded bg-black/60 text-white text-[10px] font-mono">
+                <span className="px-2 py-0.5 rounded bg-black/60 text-white text-xs font-mono">
                   {asset.dimensions ? `${asset.dimensions.width}×${asset.dimensions.height}` : '720×1280'}
                 </span>
                 <button
@@ -182,7 +182,7 @@ export const AssetPreview: React.FC<AssetPreviewProps> = ({
                 <button
                   type="button"
                   onClick={togglePlay}
-                  className="w-12 h-12 rounded-full bg-white/90 hover:bg-white text-[#1A2B48] flex items-center justify-center shadow-lg transition-transform hover:scale-105 cursor-pointer"
+                  className="w-12 h-12 rounded-full bg-white/90 hover:bg-white text-ink flex items-center justify-center shadow-lg transition-transform hover:scale-105 cursor-pointer"
                 >
                   {isPlaying ? (
                     <Pause className="w-5 h-5 fill-current" />
@@ -192,12 +192,12 @@ export const AssetPreview: React.FC<AssetPreviewProps> = ({
                 </button>
               </div>
 
-              <div className="flex items-center justify-between text-white text-[11px] font-mono pointer-events-auto">
+              <div className="flex items-center justify-between text-white text-xs font-mono pointer-events-auto">
                 <span>{asset.duration ? `${asset.duration.toFixed(1)}s` : '4.0s'}</span>
                 <button
                   type="button"
                   onClick={handleRestart}
-                  className="p-1 rounded bg-black/60 hover:bg-black/80 text-white text-[10px] flex items-center gap-1 cursor-pointer"
+                  className="p-1 rounded bg-black/60 hover:bg-black/80 text-white text-xs flex items-center gap-1 cursor-pointer"
                 >
                   <RotateCcw className="w-3 h-3" />
                   <span>Restart</span>
@@ -206,7 +206,7 @@ export const AssetPreview: React.FC<AssetPreviewProps> = ({
             </div>
           </>
         ) : asset.type === 'logo' || asset.type === 'image' ? (
-          <div className="w-full h-full flex items-center justify-center p-4 bg-[#FAF7F2]">
+          <div className="w-full h-full flex items-center justify-center p-4 bg-wash">
             <img src={asset.url} alt={asset.name} className="max-h-full max-w-full object-contain" />
           </div>
         ) : (
@@ -219,15 +219,15 @@ export const AssetPreview: React.FC<AssetPreviewProps> = ({
 
       {/* Metadata Specification Grid */}
       <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
-        <div className="p-2 rounded-lg bg-[#FAF8F5] border border-[#EAE6DF]">
-          <span className="text-[10px] uppercase font-bold text-slate-400 block mb-0.5">Model / Engine</span>
-          <span className="font-semibold text-[#1A2B48] truncate block text-[11px]">
+        <div className="p-2 rounded-lg bg-wash border border-line">
+          <span className="text-xs font-bold text-slate-400 block mb-0.5">Model / Engine</span>
+          <span className="font-semibold text-ink truncate block text-xs">
             {asset.generationModel || asset.source || 'Veo 3.1 AI'}
           </span>
         </div>
-        <div className="p-2 rounded-lg bg-[#FAF8F5] border border-[#EAE6DF]">
-          <span className="text-[10px] uppercase font-bold text-slate-400 block mb-0.5">Resolution / Size</span>
-          <span className="font-semibold text-[#1A2B48] text-[11px]">
+        <div className="p-2 rounded-lg bg-wash border border-line">
+          <span className="text-xs font-bold text-slate-400 block mb-0.5">Resolution / Size</span>
+          <span className="font-semibold text-ink text-xs">
             {asset.dimensions ? `${asset.dimensions.width}×${asset.dimensions.height}` : '720×1280'}
             {asset.fileSize ? ` • ${(asset.fileSize / (1024 * 1024)).toFixed(1)}MB` : ''}
           </span>
@@ -236,16 +236,16 @@ export const AssetPreview: React.FC<AssetPreviewProps> = ({
 
       {/* Visual Rationale & Prompt Section */}
       {promptText && (
-        <div className="mt-2.5 p-2.5 rounded-xl bg-[#FAF8F5] border border-[#EAE6DF] space-y-1.5 text-xs">
+        <div className="mt-2.5 p-2.5 rounded-xl bg-wash border border-line space-y-1.5 text-xs">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1">
-              <Sparkles className="w-3 h-3 text-[#FF8C73]" /> Production Prompt
+            <span className="text-xs font-bold text-slate-500 flex items-center gap-1">
+              <Sparkles className="w-3 h-3 text-coral-ink" /> Production Prompt
             </span>
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => handleCopyPrompt(promptText)}
-                className="text-[10px] text-slate-500 hover:text-[#1A2B48] flex items-center gap-1 cursor-pointer"
+                className="text-xs text-slate-500 hover:text-ink flex items-center gap-1 cursor-pointer"
               >
                 {copiedPrompt ? (
                   <>
@@ -262,20 +262,20 @@ export const AssetPreview: React.FC<AssetPreviewProps> = ({
               <button
                 type="button"
                 onClick={() => setShowPromptDetails(!showPromptDetails)}
-                className="text-[10px] font-bold text-[#FF8C73] hover:underline cursor-pointer"
+                className="text-xs font-bold text-coral-ink hover:underline cursor-pointer"
               >
                 {showPromptDetails ? 'Collapse' : 'Expand'}
               </button>
             </div>
           </div>
 
-          <p className={`text-[#1A2B48]/85 text-[11px] leading-relaxed font-mono ${showPromptDetails ? '' : 'line-clamp-2'}`}>
+          <p className={`text-ink/85 text-xs leading-relaxed font-mono ${showPromptDetails ? '' : 'line-clamp-2'}`}>
             {promptText}
           </p>
 
           {asset.visualReason && showPromptDetails && (
-            <div className="pt-2 border-t border-[#EAE6DF] text-[11px] text-[#1A2B48]/75">
-              <strong className="text-[#1A2B48]">Editorial Rationale:</strong> {asset.visualReason}
+            <div className="pt-2 border-t border-line text-xs text-ink/75">
+              <strong className="text-ink">Editorial Rationale:</strong> {asset.visualReason}
             </div>
           )}
         </div>
@@ -283,7 +283,7 @@ export const AssetPreview: React.FC<AssetPreviewProps> = ({
 
       {/* Action Bar */}
       {showActions && (
-        <div className="mt-4 pt-3 border-t border-[#EAE6DF] space-y-2">
+        <div className="mt-4 pt-3 border-t border-line space-y-2">
           {/* Primary Lifecycle Controls: Approve / Reject / Archive */}
           <div className="flex flex-wrap items-center gap-1.5">
             {onApprove && asset.status !== 'approved' && (
@@ -312,9 +312,9 @@ export const AssetPreview: React.FC<AssetPreviewProps> = ({
               <button
                 type="button"
                 onClick={() => onReplace(asset)}
-                className="py-1.5 px-2.5 rounded-lg bg-[#FAF8F5] border border-[#EAE6DF] hover:bg-slate-100 text-[#1A2B48] font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                className="py-1.5 px-2.5 rounded-lg bg-wash border border-line hover:bg-slate-100 text-ink font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
               >
-                <Sparkles className="w-3.5 h-3.5 text-[#FF8C73]" />
+                <Sparkles className="w-3.5 h-3.5 text-coral-ink" />
                 <span>Replace (v{(asset.version || 1) + 1})</span>
               </button>
             )}
@@ -337,7 +337,7 @@ export const AssetPreview: React.FC<AssetPreviewProps> = ({
               <select
                 value={targetSceneId}
                 onChange={(e) => setTargetSceneId(Number(e.target.value))}
-                className="px-2 py-1 rounded-lg bg-[#FAF8F5] border border-[#EAE6DF] text-xs text-[#1A2B48] font-medium"
+                className="px-2 py-1 rounded-lg bg-wash border border-line text-xs text-ink font-medium"
               >
                 {availableScenes.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -348,7 +348,7 @@ export const AssetPreview: React.FC<AssetPreviewProps> = ({
               <button
                 type="button"
                 onClick={() => onUseInScene(asset.id, targetSceneId)}
-                className="flex-1 py-1 px-2.5 rounded-lg bg-[#1A2B48] hover:bg-[#253D66] text-white font-bold text-xs transition-colors cursor-pointer text-center"
+                className="flex-1 py-1 px-2.5 rounded-lg bg-ink hover:bg-ink-soft text-white font-bold text-xs transition-colors cursor-pointer text-center"
               >
                 Use in Scene {targetSceneId}
               </button>

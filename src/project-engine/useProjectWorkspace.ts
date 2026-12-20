@@ -104,15 +104,24 @@ export function useProjectWorkspace(): UseProjectWorkspaceReturn {
       clearTimeout(saveTimeoutRef.current);
     }
 
+    let pending = true;
+    const save = () => {
+      if (pending) saveProjectsToStorage(projects, activeProjectId);
+      pending = false;
+    };
+    // Closing or reloading the page must not lose the last edit.
+    window.addEventListener('pagehide', save);
+
     saveTimeoutRef.current = setTimeout(() => {
       setSaveStatus('saving');
-      saveProjectsToStorage(projects, activeProjectId);
+      save();
       setTimeout(() => {
         setSaveStatus('saved');
       }, 300);
     }, 600);
 
     return () => {
+      window.removeEventListener('pagehide', save);
       if (saveTimeoutRef.current) {
         clearTimeout(saveTimeoutRef.current);
       }
@@ -566,7 +575,7 @@ export function useProjectWorkspace(): UseProjectWorkspaceReturn {
       }
       setProjects((prev) => [newProj, ...prev]);
       setActiveProjectId(newProj.id);
-      setActiveTab('content');
+      setActiveTab('reel');
 
       confetti({
         particleCount: 40,
@@ -603,6 +612,7 @@ export function useProjectWorkspace(): UseProjectWorkspaceReturn {
         ...JSON.parse(JSON.stringify(target)),
         id: `project-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
         name: `${target.name} (Copy)`,
+        reelId: undefined, // reels live on the server, so a copy starts its own
         createdAt: timestamp,
         updatedAt: timestamp,
         schemaVersion: PROJECT_SCHEMA_VERSION,
