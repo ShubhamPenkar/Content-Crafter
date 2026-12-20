@@ -1,13 +1,30 @@
 # JodoCo Creator Studio
 
-Create Instagram Reels and carousels from a topic or script.
+Make Instagram Reels and carousels, and plan when to post them.
 
 ## Setup
 
-1. Install Node.js 20 or newer, then run `npm install`.
-2. Copy `.env.example` to `.env` and add your keys.
-3. Install [ffmpeg](https://ffmpeg.org/download.html), or put `ffmpeg` and `ffprobe` in `bin/`.
-4. Run `npm run dev` and open http://localhost:3000.
+1. Install [Node.js](https://nodejs.org) 20 or newer.
+2. Download the code and install its packages:
+
+   ```
+   git clone https://github.com/ShubhamPenkar/Content-Crafter.git
+   cd Content-Crafter
+   npm install
+   ```
+3. Copy `.env.example` to `.env` and add your keys. All of them are optional:
+
+   | Key | What it is for |
+   | --- | --- |
+   | `PIXABAY_API_KEY` | Free stock footage and photos. Without it, use animated reels or your own clips. |
+   | `PEXELS_API_KEY` | A second source of footage, if you already have a key. |
+   | `GEMINI_API_KEY` | Writing scripts from a topic. Without it, paste your own script. |
+4. Install [ffmpeg](https://ffmpeg.org/download.html), then open a new terminal. On Windows: `winget install --id Gyan.FFmpeg -e`. Or put `ffmpeg` and `ffprobe` in a `bin` folder inside the project.
+5. Run `npm run dev` and open http://localhost:3000.
+
+The first reel takes longer, because the voice (about 90 MB) is downloaded once. If the computer has no Chrome or Edge, a small browser for exporting is downloaded too.
+
+To get the latest version, stop the app, then run `git pull`, `npm install` and `npm run dev`.
 
 For production: `npm run build`, then `npm start`. Keep the `src` folder, because exports are bundled from it.
 
@@ -21,13 +38,13 @@ The code is in `src/reel-engine`:
 | Script to shots | `server/shotList.ts` | Uses Gemini if a key is set. Otherwise your script is cut into shots. |
 | Voiceover | `server/voice.ts` | Kokoro-82M, runs locally. Downloads about 90 MB on first use. |
 | Footage | `server/footage.ts` | Pixabay, Pexels, or your own uploads. |
-| Animated pictures | `scenes.ts`, `composition/Art.tsx` | Chosen from the spoken words and coloured from the brand accent. Each shot can use footage or an animated picture. |
+| Animated pictures | `scenes.ts`, `composition/Art.tsx` | Chosen from the spoken words and coloured from the brand accent. **Reel style** sets the whole reel to footage or animated. To mix them, switch single shots in the **Shots** list. |
 | Music | `server/music.ts` | Six built-in styles, or your own uploads, which are kept in `media/music`. |
 | Video | `composition/` | The same React code draws the preview and the MP4. |
 
 ## Calendar
 
-The code is in `src/calendar`. Posts are kept in `media/calendar.json` and are part of "Back up everything". The app does not post to Instagram.
+The code is in `src/calendar`. Posts are kept in `media/calendar.json` and are part of "Back up everything". Each computer has its own calendar. The app does not post to Instagram.
 
 ## How carousels are made
 
