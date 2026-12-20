@@ -22,7 +22,7 @@ The code is in `src/reel-engine`:
 | Voiceover | `server/voice.ts` | Kokoro-82M, runs locally. Downloads about 90 MB on first use. |
 | Footage | `server/footage.ts` | Pixabay, Pexels, or your own uploads. |
 | Animated pictures | `scenes.ts`, `composition/Art.tsx` | Chosen from the spoken words and coloured from the brand accent. Each shot can use footage or an animated picture. |
-| Music | `server/music.ts` | Generated tracks. Add your own files to `media/music`. |
+| Music | `server/music.ts` | Six built-in styles, or your own uploads, which are kept in `media/music`. |
 | Video | `composition/` | The same React code draws the preview and the MP4. |
 
 ## How carousels are made

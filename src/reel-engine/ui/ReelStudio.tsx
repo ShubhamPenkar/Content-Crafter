@@ -7,6 +7,7 @@ import { Brand, Clip, ClipCandidate, DEFAULT_BRAND, Reel, REEL_FPS, REEL_HEIGHT,
 import { BrandFields, card, Choice, Field, input, label, Notice, PageHeader, primary, secondary } from '../../ui/kit';
 import { api, Setup } from './api';
 import { Library } from './Library';
+import { MusicPicker } from './MusicPicker';
 
 
 interface Props {
@@ -137,7 +138,7 @@ export const ReelStudio: React.FC<Props> = ({ topic: initialTopic, script: initi
   const ready = reel && reel.duration > 0 && (reel.status.stage === 'ready' || reel.status.stage === 'rendering' || reel.status.stage === 'error');
   const lookChanged =
     reel && (JSON.stringify(brand) !== JSON.stringify(reel.brand) || look.mode !== (reel.mode ?? 'footage') || look.voice !== reel.voice || look.speed !== reel.speed || look.captionStyle !== reel.captionStyle || look.music !== reel.music);
-  const inputProps = useMemo(() => (reel ? { reel: { ...reel, brand, mode: look.mode, captionStyle: look.captionStyle as Reel['captionStyle'] }, baseUrl: '' } : null), [reel, brand, look.mode, look.captionStyle]);
+  const inputProps = useMemo(() => (reel ? { reel: { ...reel, brand, mode: look.mode, captionStyle: look.captionStyle as Reel['captionStyle'], musicUrl: look.music === reel.music ? reel.musicUrl : api.musicUrl(look.music) }, baseUrl: '' } : null), [reel, brand, look.mode, look.captionStyle, look.music]);
   const animated = look.mode === 'animated';
   const scenes = useMemo(() => (reel ? pickScenes(reel.shots, look.mode) : []), [reel, look.mode]);
 
@@ -314,10 +315,14 @@ export const ReelStudio: React.FC<Props> = ({ topic: initialTopic, script: initi
               <input type="range" min={0.8} max={1.4} step={0.05} className="w-full mt-2 accent-ink" value={look.speed} onChange={(e) => setLook({ ...look, speed: Number(e.target.value) })} />
             </Field>
             <Field title="Music">
-              <select className={input} value={look.music} onChange={(e) => setLook({ ...look, music: e.target.value })}>
-                <option value="upbeat">Upbeat</option><option value="lofi">Lo-fi</option><option value="none">None (add audio in Instagram)</option>
-                {setup?.tracks.map((t) => <option key={t} value={t}>{t}</option>)}
-              </select>
+              <MusicPicker
+                value={look.music}
+                tracks={setup?.tracks ?? []}
+                onChange={(music) => setLook((l) => ({ ...l, music }))}
+                onTracksChange={(tracks) => setSetup((x) => x && { ...x, tracks })}
+                onPlay={() => player.current?.pause()}
+                onError={setError}
+              />
             </Field>
           </div>
           {ready && lookChanged && (

@@ -9,7 +9,7 @@ import { DEFAULT_BRAND, Reel, VOICES } from '../types';
 import { SCENE_IDS } from '../scenes';
 import { dirs, getKey, MEDIA_DIR, UserError } from './env';
 import { fetchClipById, findCandidates, hasFootageKey, importUpload } from './footage';
-import { listTracks, resolveMusic } from './music';
+import { addTrack, listTracks, removeTrack, resolveMusic } from './music';
 import { coverImage, createReel, deleteReel, duplicateReel, fail, fillMissingFootage, listReels, load, revoice, save, setClip, widenClips } from './pipeline';
 import { carouselRoutes } from '../../carousel-engine/server';
 import { projectRoutes } from '../../project-engine/server';
@@ -19,6 +19,7 @@ import { writeScripts } from './writer';
 
 const renderQueue = new PQueue({ concurrency: 1 });
 const MAX_UPLOAD = 300 * 1024 * 1024;
+const MAX_MUSIC = 100 * 1024 * 1024;
 
 const Look = {
   mode: z.enum(['footage', 'animated']),
@@ -53,6 +54,29 @@ function getReel(req: Request, mustBeIdle = false): Reel {
   return reel;
 }
 
+/** Saves an upload to a temporary file, hands it to `use`, then removes it. */
+async function receive<T>(req: Request, max: number, tooBig: string, use: (file: string) => Promise<T>): Promise<T> {
+  if (Number(req.headers['content-length'] ?? 0) > max) throw new UserError(tooBig);
+  const tmp = path.join(dirs.clips, `${crypto.randomUUID()}.tmp`);
+  try {
+    let size = 0;
+    await pipeline(
+      req,
+      async function* (source) {
+        for await (const chunk of source) {
+          size += chunk.length;
+          if (size > max) throw new UserError(tooBig);
+          yield chunk;
+        }
+      },
+      fs.createWriteStream(tmp)
+    );
+    return await use(tmp);
+  } finally {
+    fs.rmSync(tmp, { force: true });
+  }
+}
+
 function touched(reel: Reel): Reel {
   reel.exportStale = true;
   reel.status = { stage: 'ready', progress: 1, message: 'Ready' };
@@ -74,6 +98,24 @@ export function reelRoutes(port: number): Router {
 
   router.get('/api/reels/setup', wrap((_req, res) => {
     res.json({ footage: hasFootageKey(), writer: Boolean(getKey('GEMINI_API_KEY')), tracks: listTracks() });
+  }));
+
+  // Built-in styles are made the first time they are played.
+  router.get('/api/music/:name', wrap((req, res) => {
+    const url = resolveMusic(req.params.name);
+    if (!url) return res.sendStatus(404);
+    res.redirect(url);
+  }));
+  router.put('/api/music', wrap(async (req, res) => {
+    const name = z.string().min(1).max(300).parse(req.query.name);
+    res.status(201).json({ name: await receive(req, MAX_MUSIC, 'Music files can be up to 100 MB.', (file) => addTrack(file, name)) });
+  }));
+  router.delete('/api/music/:name', wrap((req, res) => {
+    const { name } = req.params;
+    const users = listReels().filter((r) => load(r.id)?.music === name);
+    if (users.length) throw new UserError(`"${users[0].title}" uses this track. Choose other music for it first.`);
+    removeTrack(name);
+    res.json({ ok: true });
   }));
 
   router.get('/api/reels/footage', wrap(async (req, res) => {
@@ -176,25 +218,7 @@ export function reelRoutes(port: number): Router {
 
   router.put('/api/reels/:id/shots/:shot/clip', wrap(async (req, res) => {
     const reel = getReel(req, true);
-    if (Number(req.headers['content-length'] ?? 0) > MAX_UPLOAD) throw new UserError('Clips can be up to 300 MB.');
-    const tmp = path.join(dirs.clips, `${crypto.randomUUID()}.tmp`);
-    try {
-      let size = 0;
-      await pipeline(
-        req,
-        async function* (source) {
-          for await (const chunk of source) {
-            size += chunk.length;
-            if (size > MAX_UPLOAD) throw new UserError('Clips can be up to 300 MB.');
-            yield chunk;
-          }
-        },
-        fs.createWriteStream(tmp)
-      );
-      setClip(reel, req.params.shot, await importUpload(tmp));
-    } finally {
-      fs.rmSync(tmp, { force: true });
-    }
+    setClip(reel, req.params.shot, await receive(req, MAX_UPLOAD, 'Clips can be up to 300 MB.', importUpload));
     res.json(touched(reel));
   }));
 
