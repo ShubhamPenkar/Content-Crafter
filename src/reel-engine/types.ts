@@ -11,7 +11,8 @@ export type ShotLayout = 'hook' | 'broll' | 'stat' | 'list' | 'cta';
 export type ReelMode = 'footage' | 'animated';
 export type CaptionStyle = 'pop' | 'box' | 'clean';
 export type FontChoice = 'Montserrat' | 'Anton' | 'Poppins';
-export type MusicStyle = 'upbeat' | 'lofi' | 'none' | (string & {});
+/** A built-in style, 'none', or the file name of an uploaded track. */
+export type MusicStyle = 'upbeat' | 'dance' | 'hiphop' | 'inspiring' | 'lofi' | 'calm' | 'none' | (string & {});
 
 /** Seconds, relative to the start of the shot. */
 export interface Word {
@@ -135,6 +136,15 @@ export const DEFAULT_BRAND: Brand = {
   font: 'Montserrat',
   cta: "Let's Jodo",
 };
+
+export const MUSIC_STYLES = [
+  { id: 'upbeat', label: 'Upbeat' },
+  { id: 'dance', label: 'Dance' },
+  { id: 'hiphop', label: 'Hip-hop' },
+  { id: 'inspiring', label: 'Inspiring' },
+  { id: 'lofi', label: 'Lo-fi' },
+  { id: 'calm', label: 'Calm' },
+] as const;
 
 export const VOICES = [
   { id: 'af_heart', label: 'Heart · US female, warm' },

@@ -40,6 +40,15 @@ export async function probeDuration(file: string): Promise<number> {
   return seconds;
 }
 
+/** At most five minutes of sound, at the volume of the built-in music. Cover pictures inside the file are dropped. */
+export async function conformMusic(input: string, output: string): Promise<void> {
+  await run(ffmpegPath(), [
+    '-y', '-v', 'error', '-i', input, '-map', '0:a:0', '-vn', '-map_metadata', '-1', '-t', '300',
+    '-af', 'loudnorm=I=-15:TP=-1.5:LRA=11', '-ar', '44100', '-ac', '2', '-c:a', 'aac', '-b:a', '192k',
+    '-movflags', '+faststart', output,
+  ]);
+}
+
 /** Normalises loudness to the -14 LUFS level social platforms play back at. */
 export async function normaliseLoudness(input: string, output: string): Promise<void> {
   await run(ffmpegPath(), [
