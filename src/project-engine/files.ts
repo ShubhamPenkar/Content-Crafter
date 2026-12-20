@@ -24,6 +24,8 @@ export async function saveProjectFile(projects: JodoCoProject[], everything = fa
 export interface OpenedFile {
   projects: JodoCoProject[];
   reels: number;
+  /** Calendar posts that were not here yet. */
+  posts: number;
   missing: number;
 }
 export const openProjectFile = async (file: File): Promise<OpenedFile> =>

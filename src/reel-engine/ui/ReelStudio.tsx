@@ -1,10 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Player, PlayerRef } from '@remotion/player';
-import { AlertTriangle, Check, Copy, Download, Film, LayoutGrid, Loader2, Plus, RefreshCw, Search, Shapes, Upload, Wand2, X } from 'lucide-react';
+import { AlertTriangle, CalendarPlus, Check, Copy, Download, Film, LayoutGrid, Loader2, Plus, RefreshCw, Search, Shapes, Upload, Wand2, X } from 'lucide-react';
 import { ReelComposition, reelFrames } from '../composition/ReelComposition';
 import { pickScenes, SceneId, SCENES } from '../scenes';
 import { Brand, Clip, ClipCandidate, DEFAULT_BRAND, Reel, REEL_FPS, REEL_HEIGHT, REEL_WIDTH, ReelMode, ScriptIdea, Shot, visualOf, VOICES } from '../types';
 import { BrandFields, card, Choice, Field, input, label, Notice, PageHeader, primary, secondary } from '../../ui/kit';
+import type { PostDraft } from '../../calendar/types';
 import { api, Setup } from './api';
 import { Library } from './Library';
 import { MusicPicker } from './MusicPicker';
@@ -17,13 +18,14 @@ interface Props {
   brand?: Brand;
   onReelChange: (id: string | undefined) => void;
   onBrandChange: (brand: Brand) => void;
+  onPlan: (post: PostDraft) => void;
 }
 
 const siteName = (s: string) => (s === 'pixabay' ? 'Pixabay' : 'Pexels');
 const isWorking = (r: Reel | null) => Boolean(r && r.status.stage !== 'ready' && r.status.stage !== 'error');
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
-export const ReelStudio: React.FC<Props> = ({ topic: initialTopic, script: initialScript, reelId, brand: savedBrand, onReelChange, onBrandChange }) => {
+export const ReelStudio: React.FC<Props> = ({ topic: initialTopic, script: initialScript, reelId, brand: savedBrand, onReelChange, onBrandChange, onPlan }) => {
   const [setup, setSetup] = useState<Setup | null>(null);
   const [reel, setReel] = useState<Reel | null>(null);
   const [topic, setTopic] = useState(initialTopic);
@@ -225,6 +227,9 @@ export const ReelStudio: React.FC<Props> = ({ topic: initialTopic, script: initi
                 <Download className="w-4 h-4" /> {reel.exportStale ? 'Download last export (older version)' : 'Download MP4'}
               </a>
             )}
+            <button className={`${secondary} w-full py-3`} onClick={() => onPlan({ kind: 'reel', reelId: reel.id, title: reel.title.slice(0, 200), caption: postText(reel), status: reel.exportUrl && !reel.exportStale ? 'ready' : 'idea' })}>
+              <CalendarPlus className="w-4 h-4" /> Add to calendar
+            </button>
           </div>
         )}
       </div>
@@ -565,9 +570,10 @@ const ShotRow: React.FC<{
   );
 };
 
+const postText = (reel: Reel) => `${reel.postCaption}\n\n${reel.hashtags.join(' ')}`.trim();
 const PostText: React.FC<{ reel: Reel }> = ({ reel }) => {
   const [copied, setCopied] = useState(false);
-  const text = `${reel.postCaption}\n\n${reel.hashtags.join(' ')}`.trim();
+  const text = postText(reel);
   return (
     <section className={card}>
       <div className="flex items-center justify-between mb-2">

@@ -1,6 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { downloadZip } from 'client-zip';
-import { ArrowLeft, ArrowRight, Copy, Download, Loader2, Plus, Search, Trash2, Undo2, Upload, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CalendarPlus, Copy, Download, Loader2, Plus, Search, Trash2, Undo2, Upload, X } from 'lucide-react';
 import { carouselApi, PhotoResult, saveFile, toPdf } from '../carousel-engine/api';
 import { blankSlide, hasList, hasPicture, layoutOf, LAYOUTS, MAX_SLIDES, newId, photoOf, pickPictures, renumber, slidesFromText } from '../carousel-engine/slides';
 import { SlideThumb } from '../carousel-engine/SlideThumb';
@@ -16,6 +16,7 @@ interface Props {
   /** Words from the rest of the project, to start a carousel from. */
   script: string;
   onChange: (project: CarouselProject) => void;
+  onPlan: () => void;
 }
 
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
@@ -27,7 +28,7 @@ const BACKGROUNDS: { id: SceneBg; label: string }[] = [
   { id: 'alt2', label: 'Third colour' },
 ];
 
-export const CarouselStudio: React.FC<Props> = ({ project, brand, script, onChange }) => {
+export const CarouselStudio: React.FC<Props> = ({ project, brand, script, onChange, onPlan }) => {
   const [selected, setSelected] = useState(0);
   const [creating, setCreating] = useState(false);
   const [progress, setProgress] = useState<string | null>(null);
@@ -114,6 +115,7 @@ export const CarouselStudio: React.FC<Props> = ({ project, brand, script, onChan
     <div>
       <PageHeader title="Carousel">
         {past.length > 0 && !creating && <button className={secondary} onClick={undo}><Undo2 className="w-4 h-4" /> Undo</button>}
+        {!creating && <button className={secondary} onClick={onPlan}><CalendarPlus className="w-4 h-4" /> Add to calendar</button>}
         {!creating && <button className={secondary} onClick={() => setCreating(true)}><Plus className="w-4 h-4" /> New carousel</button>}
       </PageHeader>
       {error && <div className="mb-5"><Notice tone="error">{error}</Notice></div>}

@@ -1,12 +1,12 @@
 import { Brand, ClipCandidate, Reel, ReelSummary, ScriptIdea } from '../types';
 
-async function call<T>(url: string, init?: RequestInit): Promise<T> {
+export async function call<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, init);
   const body = await res.json().catch(() => null);
   if (!res.ok || !body) throw new Error(body?.error || `The server returned an error (HTTP ${res.status}).`);
   return body as T;
 }
-const json = (method: string, body: unknown = {}): RequestInit => ({ method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+export const json = (method: string, body: unknown = {}): RequestInit => ({ method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 
 export interface Setup {
   footage: boolean;

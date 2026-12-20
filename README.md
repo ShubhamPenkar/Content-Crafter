@@ -25,6 +25,10 @@ The code is in `src/reel-engine`:
 | Music | `server/music.ts` | Six built-in styles, or your own uploads, which are kept in `media/music`. |
 | Video | `composition/` | The same React code draws the preview and the MP4. |
 
+## Calendar
+
+The code is in `src/calendar`. Posts are kept in `media/calendar.json` and are part of "Back up everything". The app does not post to Instagram.
+
 ## How carousels are made
 
 The code is in `src/carousel-engine`. No AI key is needed.

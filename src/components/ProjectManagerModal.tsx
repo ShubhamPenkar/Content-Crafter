@@ -78,10 +78,10 @@ export const ProjectManagerModal: React.FC<ProjectManagerModalProps> = ({
   const openFile = (file?: File) => {
     if (!file) return;
     void run('Opening the file', async () => {
-      const { projects: opened, reels, missing } = await openProjectFile(file);
+      const { projects: opened, reels, posts, missing } = await openProjectFile(file);
       onAddProjects(opened);
       const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
-      const added = `Added ${count(opened.length, 'project')} and ${count(reels, 'reel')}`;
+      const added = `Added ${count(opened.length, 'project')}${posts ? ',' : ' and'} ${count(reels, 'reel')}${posts ? ` and ${count(posts, 'planned post')}` : ''}`;
       return missing ? { text: `${added}, but ${left(missing)}` } : { text: `${added}.`, tone: 'success' };
     });
   };

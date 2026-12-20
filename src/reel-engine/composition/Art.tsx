@@ -52,7 +52,7 @@ interface PersonProps {
   y?: number;
   s?: number;
   shirt: string;
-  mood?: 'talk' | 'smile' | 'calm' | 'wow';
+  mood?: 'talk' | 'smile' | 'calm' | 'wow' | 'sad';
   look?: number;
 }
 const Person: React.FC<PersonProps> = ({ a, i, shirt, mood = 'smile', look = 0, ...g }) => {
@@ -90,7 +90,8 @@ const Person: React.FC<PersonProps> = ({ a, i, shirt, mood = 'smile', look = 0, 
               <ellipse cx={32} cy={4} rx={10} ry={13 * blink} fill={ink} />
             </>
           )}
-          {open ? <ellipse cx={0} cy={54} rx={mood === 'wow' ? 17 : 25} ry={open} fill="#7A1F2B" stroke={ink} strokeWidth={8} /> : <path d="M-26 44 Q0 70 26 44" fill="none" {...line} />}
+          {mood === 'sad' && <path d="M-52 -26 L-20 -38 M52 -26 L20 -38" fill="none" {...line} />}
+          {mood === 'sad' ? <path d="M-24 66 Q0 42 24 66" fill="none" {...line} /> : open ? <ellipse cx={0} cy={54} rx={mood === 'wow' ? 17 : 25} ry={open} fill="#7A1F2B" stroke={ink} strokeWidth={8} /> : <path d="M-26 44 Q0 70 26 44" fill="none" {...line} />}
           <ellipse cx={-58} cy={36} rx={14} ry={9} fill="#FF6B6B" opacity={0.35} />
           <ellipse cx={58} cy={36} rx={14} ry={9} fill="#FF6B6B" opacity={0.35} />
         </g>
@@ -691,9 +692,394 @@ const BigWord: React.FC<ArtProps> = (a) => {
   );
 };
 
+const STAR = `M${Array.from({ length: 10 }, (_, i) => {
+  const r = i % 2 ? 23 : 52;
+  const t = (i * Math.PI) / 5 - Math.PI / 2;
+  return `${(Math.cos(t) * r).toFixed(1)} ${(Math.sin(t) * r).toFixed(1)}`;
+}).join(' L')} Z`;
+const Tick: React.FC<{ s: number; ink: string }> = ({ s, ink }) => (
+  <G s={s}><path d="M-26 2 L-8 22 L28 -22" fill="none" stroke={ink} strokeWidth={16} strokeLinecap="round" strokeLinejoin="round" /></G>
+);
+
+const Compare: React.FC<ArtProps> = (a) => {
+  const { f, c } = a;
+  const id = useId().replace(/\W/g, '');
+  const at = Math.max(12, a.hit);
+  const x = interpolate(f, [at - 4, at + 12], [215, -215], { ...clamp, easing: (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2) }) + wave(f, 60, 10);
+  const tag = (text: string, tx: number, fill: string, color: string) => (
+    <G x={tx} y={-300}>
+      <rect x={-135} y={-44} width={270} height={88} rx={44} fill={fill} stroke={c.ink} strokeWidth={W} />
+      <text y={19} textAnchor="middle" fontFamily={a.font.family} fontWeight={a.font.weight} fontSize={52} fill={color}>{text}</text>
+    </G>
+  );
+  return (
+    <G s={pop(a, -5)} r={wave(f, 90, 1.5)}>
+      <clipPath id={`${id}a`}><rect x={-400} y={-390} width={800} height={780} rx={60} /></clipPath>
+      <clipPath id={`${id}b`}><rect x={x} y={-400} width={900} height={800} /></clipPath>
+      <g clipPath={`url(#${id}a)`}>
+        <rect x={-400} y={-390} width={800} height={780} fill="#B9B5C2" />
+        <path d="M-260 -190 L-120 -120 L20 -160 L180 -30" fill="none" stroke="#8C8798" strokeWidth={20} strokeLinecap="round" strokeLinejoin="round" />
+        <Person a={a} i={3} y={110} s={1.45} shirt="#8C8798" mood="sad" />
+        {tag('BEFORE', -225, '#fff', c.ink)}
+        <g clipPath={`url(#${id}b)`}>
+          <rect x={-400} y={-390} width={800} height={780} fill={c.alt} />
+          {Array.from({ length: 12 }, (_, i) => <path key={i} d="M0 0 L-70 -900 H70 Z" fill="#fff" opacity={0.22} transform={`translate(0 60) rotate(${i * 30 + f * 0.6})`} />)}
+          <Person a={a} i={3} y={110} s={1.45} shirt={c.accent} mood="smile" />
+          <Heart x={-270} y={-60 + wave(f, 40, 14)} s={1.2} fill={RED} ink={c.ink} r={-12} />
+          <Spark x={275} y={-120} s={1.1 + wave(f, 22, 0.15)} fill={c.sun} ink={c.ink} r={f} />
+          {tag('AFTER', 225, c.sun, c.ink)}
+        </g>
+        <path d={`M${x} -400 V400`} stroke={c.ink} strokeWidth={34} />
+        <path d={`M${x} -400 V400`} stroke="#fff" strokeWidth={14} />
+      </g>
+      <rect x={-400} y={-390} width={800} height={780} rx={60} fill="none" stroke={c.ink} strokeWidth={W + 4} />
+      <G x={x} y={250}>
+        <circle r={56} fill="#fff" stroke={c.ink} strokeWidth={W} />
+        <path d="M-14 -20 L-32 0 L-14 20 M14 -20 L32 0 L14 20" fill="none" stroke={c.ink} strokeWidth={12} strokeLinecap="round" strokeLinejoin="round" />
+      </G>
+    </G>
+  );
+};
+
+const Confused: React.FC<ArtProps> = (a) => {
+  const { f, c } = a;
+  const line = a.bg === c.deep ? '#fff' : c.ink;
+  return (
+    <>
+      <Person a={a} i={5} y={70 + (1 - pop(a, -5)) * 400} s={1.42} shirt={on(a, c.alt, c.accent)} mood="sad" look={wave(f, 46)} />
+      <G y={-290} s={pop(a, 0)} r={wave(f, 30, 6)}>
+        <path
+          d="M-120 10 C-150 -80 -20 -110 10 -50 C40 10 -80 60 -70 -10 C-60 -90 110 -110 120 -20 C130 60 10 70 20 0 C30 -60 -90 -70 -100 10 C-110 70 60 80 90 40"
+          fill="none" stroke={line} strokeWidth={17} strokeLinecap="round" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - ramp(f, -6, 18)}
+        />
+      </G>
+      {[[-320, -150, -14, 250], [325, -190, 14, 290], [-345, 130, 10, 170], [355, 110, -10, 190]].map(([x, y, r, size], i) => (
+        <text
+          key={i}
+          transform={`translate(${x} ${y + wave(f + i * 13, 48, 16)}) rotate(${r + wave(f + i * 9, 36, 7)}) scale(${pop(a, a.hit - 2 + i * 4)})`}
+          textAnchor="middle" fontFamily={a.font.family} fontWeight={a.font.weight} fontSize={size} fill={[c.sun, on(a, c.accent, '#fff'), '#fff', on(a, c.alt2, c.sun)][i]} stroke={c.ink} strokeWidth={22} paintOrder="stroke" strokeLinejoin="round"
+        >
+          ?
+        </text>
+      ))}
+    </>
+  );
+};
+
+const Falling: React.FC<ArtProps> = (a) => {
+  const { f, c } = a;
+  const line = a.bg === c.deep ? '#fff' : c.ink;
+  const k = ramp(f, a.hit - 2, a.hit + 16);
+  return (
+    <G x={f > a.hit + 14 && f < a.hit + 24 ? wave(f, 4, 7) : 0}>
+      <path d="M-380 340 H380" stroke={line} strokeWidth={18} strokeLinecap="round" />
+      {[520, 400, 300, 190, 90].map((full, i) => {
+        // Every bar starts tall, then drops to its real height as the word is spoken.
+        const h = Math.max(0, (520 + (full - 520) * ramp(f, a.hit - 4 + i * 2, a.hit + 10 + i * 2)) * pop(a, -7 + i * 2, 14));
+        return <rect key={i} x={-350 + i * 145} y={335 - h} width={112} height={h} rx={Math.min(20, h / 2)} fill={on(a, [c.alt, c.alt2, c.sun, c.accent, '#fff'][i], c.deep)} stroke={c.ink} strokeWidth={W} />;
+      })}
+      <path d="M-330 -330 L-170 -210 L-60 -250 L110 -60 L190 -90 L325 100" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - k} fill="none" stroke={c.ink} strokeWidth={44} strokeLinejoin="round" />
+      <path d="M-330 -330 L-170 -210 L-60 -250 L110 -60 L190 -90 L325 100" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - k} fill="none" stroke={RED} strokeWidth={26} strokeLinejoin="round" />
+      <G x={338} y={118} s={pop(a, a.hit + 12)} r={54}><path d="M-34 -60 L50 0 L-34 60 Z" fill={RED} stroke={c.ink} strokeWidth={W} strokeLinejoin="round" /></G>
+      {[0, 1, 2].map((i) => {
+        const t = loop(f, 60, i * 20);
+        return (
+          <G key={i} x={60 + i * 135 + wave(f + i * 11, 30, 34)} y={-430 + t * 360} r={wave(f + i * 7, 30, 20)} s={0.62 * Math.min(1, t * 6)} o={1 - t ** 4}>
+            <rect x={-110} y={-60} width={220} height={120} rx={16} fill={on(a, c.alt, c.paper)} stroke={c.ink} strokeWidth={W} />
+            <circle r={34} fill={c.paper} stroke={c.ink} strokeWidth={8} />
+          </G>
+        );
+      })}
+    </G>
+  );
+};
+
+const Steps: React.FC<ArtProps> = (a) => {
+  const { f, c } = a;
+  // All four ticks have to fit in a short shot, even when the word comes last.
+  const at = (i: number) => Math.min(a.hit, 14) - 4 + i * 5;
+  return (
+    <G y={(1 - pop(a, -5)) * 500} r={-3 + wave(f, 80, 1.5)}>
+      <rect x={-310} y={-350} width={620} height={760} rx={50} fill={on(a, c.accent, c.deep)} stroke={c.ink} strokeWidth={W} />
+      <rect x={-262} y={-290} width={524} height={655} rx={26} fill="#fff" stroke={c.ink} strokeWidth={W} />
+      <path d="M-120 -330 Q-120 -390 -60 -390 H-46 C-46 -450 46 -450 46 -390 H60 Q120 -390 120 -330 V-290 H-120 Z" fill={c.sun} stroke={c.ink} strokeWidth={W} strokeLinejoin="round" />
+      {[0, 1, 2, 3].map((i) => {
+        const done = pop(a, at(i));
+        return (
+          <g key={i} transform={`translate(0 ${-185 + i * 148})`}>
+            <G x={-180} s={1 + 0.16 * Math.sin(Math.PI * ramp(f, at(i), at(i) + 10))}>
+              <rect x={-48} y={-48} width={96} height={96} rx={24} fill={done > 0.3 ? [c.alt, c.sun, c.alt2, c.accent][i] : '#EDEAF1'} stroke={c.ink} strokeWidth={W} />
+              <Tick s={done * 1.15} ink={c.ink} />
+            </G>
+            <rect x={-95} y={-32} width={[300, 250, 320, 220][i]} height={24} rx={12} fill={c.ink} opacity={0.8} />
+            <rect x={-95} y={10} width={[200, 290, 170, 260][i]} height={20} rx={10} fill="#CFCAD8" />
+          </g>
+        );
+      })}
+    </G>
+  );
+};
+
+const Rocket: React.FC<ArtProps> = (a) => {
+  const { f, c } = a;
+  const go = ramp(f, a.hit, a.hit + 16);
+  const shake = f < a.hit + 16 ? wave(f, 4, 5) : wave(f, 8, 2);
+  const flame = 1 + 0.16 * wave(f, 5);
+  const streak = a.bg === c.paper ? c.accent : '#fff';
+  return (
+    <>
+      {Array.from({ length: 9 }, (_, i) => {
+        const t = loop(f * (0.5 + go * 1.4), 30, i * 11);
+        return <path key={i} d={`M${-400 + i * 100} ${-470 + t * 940} v${40 + go * 90}`} stroke={streak} strokeWidth={14} strokeLinecap="round" opacity={0.65 * Math.sin(Math.PI * t)} />;
+      })}
+      {Array.from({ length: 7 }, (_, i) => {
+        const t = loop(f, 26, i * 3.7);
+        const side = (i % 2 ? 1 : -1) * (40 + i * 17);
+        return <circle key={i} cx={side * (0.4 + t * 1.9)} cy={330 + t * 110} r={(44 + i * 7) * (0.5 + t * 0.7)} fill="#fff" stroke={c.ink} strokeWidth={W * 0.8} opacity={1 - t ** 2} />;
+      })}
+      <G x={shake} y={70 - go * 110 + (1 - pop(a, -6)) * 500} r={wave(f, 50, 3)} s={1.12}>
+        <path d={`M-62 205 Q-74 ${300 * flame} 0 ${390 * flame} Q74 ${300 * flame} 62 205 Z`} fill="#FF7A2F" stroke={c.ink} strokeWidth={W} strokeLinejoin="round" />
+        <path d={`M-30 205 Q-36 ${265 * flame} 0 ${315 * flame} Q36 ${265 * flame} 30 205 Z`} fill={c.sun} />
+        {[-1, 1].map((d) => <path key={d} d={`M${d * 104} 40 C${d * 210} 90 ${d * 220} 180 ${d * 200} 250 L${d * 84} 176 Z`} fill={on(a, c.alt, c.alt2)} stroke={c.ink} strokeWidth={W} strokeLinejoin="round" />)}
+        <path d="M0 -370 C-150 -240 -140 20 -84 206 H84 C140 20 150 -240 0 -370 Z" fill="#fff" stroke={c.ink} strokeWidth={W} strokeLinejoin="round" />
+        <path d="M0 -370 C-72 -308 -108 -232 -118 -150 H118 C108 -232 72 -308 0 -370 Z" fill={on(a, c.accent, RED)} stroke={c.ink} strokeWidth={W} strokeLinejoin="round" />
+        <circle cy={-44} r={62} fill={c.alt2} stroke={c.ink} strokeWidth={W} />
+        <path d="M-32 -56 C-28 -76 -12 -86 8 -86" fill="none" stroke="#fff" strokeWidth={13} strokeLinecap="round" />
+        <path d="M-96 100 H96" stroke={c.ink} strokeWidth={W} />
+      </G>
+    </>
+  );
+};
+
+const Target: React.FC<ArtProps> = (a) => {
+  const { f, c } = a;
+  const at = Math.max(10, a.hit);
+  const k = interpolate(f, [at - 7, at], [0, 1], { ...clamp, easing: (x) => x * x });
+  const hit = f >= at;
+  const ring = on(a, c.accent, RED);
+  const quiver = hit ? wave(f, 5, 7) * Math.max(0, 1 - (f - at) / 16) : 0;
+  return (
+    <>
+      {[-1, 1].map((d) => <path key={d} d={`M${d * 130} 220 L${d * 230} 420`} stroke={c.ink} strokeWidth={42} strokeLinecap="round" />)}
+      <G y={-10} s={pop(a, -5) * (hit ? 1 + 0.07 * Math.sin(Math.PI * ramp(f, at, at + 10)) : 1)}>
+        {[345, 265, 185, 105].map((r, i) => <circle key={r} r={r} fill={i % 2 ? '#fff' : ring} stroke={c.ink} strokeWidth={W} />)}
+        <circle r={42} fill={c.sun} stroke={c.ink} strokeWidth={W} />
+      </G>
+      {hit &&
+        Array.from({ length: 10 }, (_, i) => {
+          const t = ramp(f, at, at + 18);
+          return <path key={i} transform={`translate(0 -10) rotate(${i * 36 + 12})`} d={`M0 ${-70 - t * 200} v${-70 * (1 - t)}`} stroke={i % 2 ? c.sun : c.ink} strokeWidth={22} strokeLinecap="round" opacity={1 - t} />;
+        })}
+      {k > 0 && (
+        <G x={(1 - k) * 560} y={-10 - (1 - k) * 480} r={quiver}>
+          <path d="M0 0 L240 -206" stroke={c.ink} strokeWidth={34} strokeLinecap="round" />
+          <path d="M14 -12 L236 -202" stroke={c.sun} strokeWidth={14} strokeLinecap="round" />
+          <path d="M200 -172 L214 -262 L306 -340 L296 -254 L380 -236 L288 -158 Z" fill={on(a, c.alt, c.alt2)} stroke={c.ink} strokeWidth={W} strokeLinejoin="round" />
+        </G>
+      )}
+    </>
+  );
+};
+
+const Magnet: React.FC<ArtProps> = (a) => {
+  const { f, c } = a;
+  const on1 = ramp(f, a.hit - 6, a.hit + 6);
+  const body = on(a, c.accent, RED);
+  return (
+    <>
+      {[0, 1, 2].map((i) => {
+        const t = 1 - loop(f, 36, i * 12);
+        return <path key={i} d={`M${-190 - t * 150} ${30 - t * 260} Q0 ${-110 - t * 330} ${190 + t * 150} ${30 - t * 260}`} fill="none" stroke={a.bg === c.deep ? '#fff' : c.ink} strokeWidth={14} strokeDasharray="30 26" strokeLinecap="round" opacity={on1 * 0.6 * Math.sin(Math.PI * t)} />;
+      })}
+      {Array.from({ length: 8 }, (_, i) => {
+        const t = loop(f, 48, i * 6);
+        const side = i % 2 ? 1 : -1;
+        const pull = t * t;
+        const x = side * (150 + ((i * 97) % 240) * (1 - pull)) + wave(f + i * 8, 26, 12) * (1 - t);
+        const y = -450 + pull * 520;
+        const s = Math.min(1, t * 5) * (1 - 0.35 * pull);
+        const o = 1 - t ** 10;
+        if (i % 4 === 3) return <G key={i} x={x} y={y} s={s * 1.1} o={o}><circle r={48} fill={c.sun} stroke={c.ink} strokeWidth={W} /><circle r={28} fill="none" stroke="#E59A1C" strokeWidth={8} /></G>;
+        if (i % 2) return <Heart key={i} x={x} y={y} s={s * 1.25} o={o} fill={RED} ink={c.ink} r={side * 12} />;
+        return <G key={i} x={x} y={y} s={s * 0.42} o={o}><Person a={a} i={i} shirt={[c.alt, c.sun, c.alt2, c.accent][i / 2]} mood="wow" /></G>;
+      })}
+      <G y={170 + (1 - pop(a, -5)) * 500} s={1.12} r={wave(f, 5, 1.6 * on1)}>
+        <path d="M-240 -110 V30 C-240 310 240 310 240 30 V-110 H110 V30 C110 130 -110 130 -110 30 V-110 Z" fill={body} stroke={c.ink} strokeWidth={W} strokeLinejoin="round" />
+        {[-1, 1].map((d) => <rect key={d} x={d * 175 - 65} y={-120} width={130} height={92} fill="#fff" stroke={c.ink} strokeWidth={W} />)}
+        <path d="M-196 40 C-192 130 -150 178 -96 200" fill="none" stroke="#fff" strokeWidth={20} strokeLinecap="round" opacity={0.75} />
+      </G>
+    </>
+  );
+};
+
+/** A made-up signature, worked out as points so the pen can follow it. */
+const SIGN = Array.from({ length: 61 }, (_, i) => {
+  const t = i / 60;
+  return [-170 + t * 330 + Math.sin(t * 26) * 26, Math.sin(t * 19) * 52 * (1 - t * 0.6) - t * 14];
+});
+const Deal: React.FC<ArtProps> = (a) => {
+  const { f, c } = a;
+  const start = Math.min(10, Math.max(4, a.hit - 8));
+  const n = Math.max(1, Math.round(ramp(f, start, start + 18) * 60));
+  const [px, py] = SIGN[n];
+  const stamp = pop(a, start + 18, 9);
+  return (
+    <G y={(1 - pop(a, -5)) * 500} r={-4 + wave(f, 90, 1.5)}>
+      <rect x={-270} y={-400} width={600} height={780} rx={26} fill={on(a, c.alt2, c.alt)} stroke={c.ink} strokeWidth={W} transform="rotate(5)" />
+      <rect x={-300} y={-400} width={600} height={780} rx={26} fill="#fff" stroke={c.ink} strokeWidth={W} />
+      <rect x={-240} y={-340} width={290} height={40} rx={20} fill={on(a, c.accent, c.alt)} />
+      {[470, 420, 480, 360].map((w, i) => <rect key={i} x={-240} y={-250 + i * 56} width={w} height={22} rx={11} fill="#D5D0DD" />)}
+      <path d="M-230 250 H230" stroke={c.ink} strokeWidth={9} strokeLinecap="round" />
+      <path d={`M${SIGN.slice(0, n + 1).map(([x, y]) => `${x.toFixed(1)} ${(y + 180).toFixed(1)}`).join(' L')}`} fill="none" stroke="#2F55E8" strokeWidth={15} strokeLinecap="round" strokeLinejoin="round" />
+      <G x={px + (stamp > 0.2 ? 60 : 0)} y={py + 180 + (stamp > 0.2 ? 60 : 0)} r={34}>
+        <path d="M0 0 L-30 -66 V-300 Q-30 -330 0 -330 Q30 -330 30 -300 V-66 Z" fill={c.sun} stroke={c.ink} strokeWidth={W} strokeLinejoin="round" />
+        <path d="M0 0 L-14 -32 H14 Z" fill={c.ink} />
+        <path d="M-30 -66 H30 M-30 -270 H30" stroke={c.ink} strokeWidth={W} />
+      </G>
+      <G x={185} y={-270} s={stamp} r={-12}>
+        <circle r={132} fill={c.alt} stroke={c.ink} strokeWidth={W} />
+        <circle r={104} fill="none" stroke={c.ink} strokeWidth={6} strokeDasharray="14 12" />
+        <Tick s={2.3} ink={c.ink} />
+      </G>
+    </G>
+  );
+};
+
+const Stars: React.FC<ArtProps> = (a) => {
+  const { f, c } = a;
+  const id = useId().replace(/\W/g, '');
+  const last = a.hit + 16;
+  return (
+    <>
+      <G x={35} y={-95} r={6} s={pop(a, -3) * 0.92}><rect x={-400} y={-190} width={800} height={440} rx={56} fill={on(a, c.alt2, c.alt)} stroke={c.ink} strokeWidth={W} /></G>
+      <G y={30} s={pop(a, -5)} r={wave(f, 80, 1.6)}>
+        <rect x={-415} y={-230} width={830} height={470} rx={60} fill="#fff" stroke={c.ink} strokeWidth={W} />
+        <clipPath id={id}><circle r={76} /></clipPath>
+        <G x={-290} y={-115}>
+          <circle r={80} fill={c.alt} stroke={c.ink} strokeWidth={W} />
+          <g clipPath={`url(#${id})`}><Person a={a} i={2} y={14} s={0.52} shirt={c.accent} mood={f > last ? 'wow' : 'smile'} /></g>
+        </G>
+        <rect x={-180} y={-158} width={300} height={34} rx={17} fill={c.ink} opacity={0.85} />
+        <rect x={-180} y={-104} width={200} height={26} rx={13} fill="#CFCAD8" />
+        {[0, 1, 2, 3, 4].map((i) => {
+          const k = pop(a, a.hit - 4 + i * 4, 9);
+          return (
+            <g key={i} transform={`translate(${-290 + i * 145} 55)`}>
+              <path d={STAR} transform="scale(1.2)" fill="#E9E5EF" stroke={c.ink} strokeWidth={8} strokeLinejoin="round" />
+              <G s={k * 1.3 * (f > last ? 1 + 0.08 * Math.max(0, wave(f - i * 4, 26)) : 1)} r={(1 - k) * -70}><path d={STAR} fill={c.sun} stroke={c.ink} strokeWidth={8} strokeLinejoin="round" /></G>
+            </g>
+          );
+        })}
+        <rect x={-340} y={160} width={610 * ramp(f, -2, 14)} height={26} rx={13} fill="#CFCAD8" />
+      </G>
+      {[[-330, -330], [310, -350], [370, 340], [-360, 350]].map(([x, y], i) => <Spark key={i} x={x} y={y} s={pop(a, last + i * 2) * (1.1 + wave(f + i * 8, 24, 0.18))} fill={i % 2 ? on(a, c.accent, '#fff') : c.sun} ink={c.ink} r={f} />)}
+    </>
+  );
+};
+
+const DateArt: React.FC<ArtProps> = (a) => {
+  const { f, c } = a;
+  const marks: Record<number, string> = { 3: c.sun, 8: c.alt2, 17: c.alt };
+  return (
+    <G y={20 + (1 - pop(a, -5)) * 500} r={wave(f, 80, 2)}>
+      <rect x={-370} y={-320} width={740} height={700} rx={56} fill="#fff" stroke={c.ink} strokeWidth={W} />
+      <path d="M-370 -150 V-264 Q-370 -320 -314 -320 H314 Q370 -320 370 -264 V-150 Z" fill={on(a, c.accent, RED)} stroke={c.ink} strokeWidth={W} strokeLinejoin="round" />
+      {[-190, 190].map((x) => <rect key={x} x={x - 24} y={-385} width={48} height={130} rx={24} fill={c.sun} stroke={c.ink} strokeWidth={W} />)}
+      <rect x={-110} y={-248} width={220} height={36} rx={18} fill="#fff" />
+      {Array.from({ length: 20 }, (_, i) => {
+        const s = pop(a, -4 + i * 0.7);
+        return (
+          <G key={i} x={-272 + (i % 5) * 136} y={-78 + Math.floor(i / 5) * 124} s={s}>
+            <rect x={-48} y={-42} width={96} height={84} rx={20} fill={marks[i] ?? '#EDEAF1'} stroke={marks[i] ? c.ink : 'none'} strokeWidth={8} />
+            {marks[i] && <Tick s={pop(a, 6 + i) * 0.9} ink={c.ink} />}
+          </G>
+        );
+      })}
+      <G y={170}>
+        <Heart x={0} y={4} s={pop(a, a.hit + 2) * (1 + 0.1 * Math.max(0, wave(f, 18)))} fill={RED} ink={c.ink} />
+        <path d="M-76 -10 C-70 -82 76 -88 80 -4 C82 82 -78 84 -78 2 C-78 -44 -30 -78 20 -76" fill="none" stroke={c.ink} strokeWidth={17} strokeLinecap="round" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - ramp(f, a.hit - 4, a.hit + 10)} opacity={f > a.hit - 4 ? 1 : 0} />
+      </G>
+    </G>
+  );
+};
+
+const Trophy: React.FC<ArtProps> = (a) => {
+  const { f, c } = a;
+  const gold = c.sun;
+  const lift = pop(a, a.hit, 8);
+  return (
+    <>
+      <g opacity={0.5 * Math.min(1, lift)}>{Array.from({ length: 10 }, (_, i) => <path key={i} d="M0 0 L-52 -620 H52 Z" fill={a.bg === c.paper ? c.sun : '#fff'} opacity={0.5} transform={`translate(0 -90) rotate(${i * 36 + f * 0.7})`} />)}</g>
+      <G y={30 + (1 - pop(a, -5)) * 500} s={1 + 0.1 * lift} r={wave(f, 44, 3)}>
+        {[-1, 1].map((d) => (
+          <g key={d} fill="none" strokeLinecap="round">
+            <path d={`M${d * 190} -230 C${d * 350} -260 ${d * 350} -30 ${d * 150} -10`} stroke={c.ink} strokeWidth={62} />
+            <path d={`M${d * 190} -230 C${d * 350} -260 ${d * 350} -30 ${d * 150} -10`} stroke={gold} strokeWidth={42} />
+          </g>
+        ))}
+        <path d="M-40 90 H40 L56 220 H-56 Z" fill="#E59A1C" stroke={c.ink} strokeWidth={W} strokeLinejoin="round" />
+        <path d="M-215 -310 H215 C215 -40 140 110 0 110 C-140 110 -215 -40 -215 -310 Z" fill={gold} stroke={c.ink} strokeWidth={W} strokeLinejoin="round" />
+        <path d="M-165 -260 C-160 -130 -130 -40 -84 10" fill="none" stroke="#fff" strokeWidth={24} strokeLinecap="round" opacity={0.85} />
+        <rect x={-150} y={210} width={300} height={120} rx={22} fill={on(a, c.accent, c.alt)} stroke={c.ink} strokeWidth={W} />
+        <G y={-125} s={1.9 + 0.5 * lift} r={wave(f, 50, 5)}><path d={STAR} fill="#fff" stroke={c.ink} strokeWidth={5} strokeLinejoin="round" /></G>
+      </G>
+      {f > a.hit &&
+        Array.from({ length: 18 }, (_, i) => {
+          const t = (f - a.hit) / 46;
+          const x = (((i * 137) % 100) / 50 - 1) * 440;
+          const y = -470 + ((t * 620 * (0.7 + (i % 5) * 0.12) + i * 83) % 940);
+          return <rect key={i} x={-13} y={-22} width={26} height={44} rx={6} fill={[RED, c.alt, c.alt2, '#fff'][i % 4]} stroke={c.ink} strokeWidth={6} transform={`translate(${x + wave(f + i * 7, 30, 18)} ${y}) rotate(${f * 7 + i * 40})`} opacity={Math.min(1, t * 8)} />;
+        })}
+    </>
+  );
+};
+
+const Notify: React.FC<ArtProps> = (a) => {
+  const { f, c } = a;
+  const id = useId().replace(/\W/g, '');
+  const at = [-6, Math.min(8, a.hit - 1), a.hit + 4, a.hit + 13, a.hit + 22];
+  const came = at.filter((t) => f >= t).length;
+  const since = f - (at[came - 1] ?? -20);
+  const buzz = came > 1 && since < 8 ? wave(f, 4, 4) * (1 - since / 8) : 0;
+  return (
+    <>
+      {[-1, 1].map((d) => [0, 1].map((i) => <path key={`${d}${i}`} d={`M${d * (330 + i * 62)} ${-120 + i * -30} Q${d * (368 + i * 70)} 0 ${d * (330 + i * 62)} ${120 + i * 30}`} fill="none" stroke={a.bg === c.deep ? '#fff' : c.ink} strokeWidth={20} strokeLinecap="round" opacity={came > 1 ? Math.max(0, 1 - since / 11) : 0} />))}
+      <G y={(1 - pop(a, -6)) * 500} r={buzz + wave(f, 90, 1.5)}>
+        <rect x={-262} y={-432} width={524} height={864} rx={80} fill={c.ink} stroke="#fff" strokeWidth={8} />
+        <clipPath id={id}><rect x={-230} y={-400} width={460} height={800} rx={54} /></clipPath>
+        <g clipPath={`url(#${id})`}>
+          <rect x={-230} y={-400} width={460} height={800} fill={on(a, c.alt2, c.alt)} />
+          <circle cx={170} cy={330} r={240} fill={c.accent} opacity={0.55} />
+          <rect x={-60} y={-380} width={120} height={30} rx={15} fill={c.ink} />
+          {at.map((t, i) => {
+            if (f < t) return null;
+            // A new one arrives at the top and moves the others down.
+            const down = at.reduce((sum, u, j) => sum + (j > i ? ramp(f, u, u + 8) : 0), 0);
+            const k = pop(a, t, 14);
+            return (
+              <G key={i} y={-250 + down * 152} s={0.8 + 0.2 * k} o={Math.min(1, k * 1.4)}>
+                <rect x={-206} y={-64} width={412} height={128} rx={34} fill="#fff" stroke={c.ink} strokeWidth={8} />
+                <rect x={-184} y={-40} width={80} height={80} rx={24} fill={[c.sun, c.accent, c.alt, RED, c.sun][i]} stroke={c.ink} strokeWidth={7} />
+                {i % 2 ? <Heart x={-144} y={4} s={0.5} fill="#fff" ink={c.ink} /> : <G x={-144} s={0.75}><Tick s={1} ink={c.ink} /></G>}
+                <rect x={-84} y={-30} width={[220, 250, 190, 240, 210][i]} height={22} rx={11} fill={c.ink} opacity={0.85} />
+                <rect x={-84} y={8} width={[170, 140, 230, 180, 200][i]} height={18} rx={9} fill="#CFCAD8" />
+              </G>
+            );
+          })}
+        </g>
+      </G>
+      <G x={250} y={-385} s={pop(a, 0) * (1 + 0.25 * Math.max(0, 1 - since / 8))}>
+        <circle r={78} fill={RED} stroke={c.ink} strokeWidth={W} />
+        <text y={32} textAnchor="middle" fontFamily={a.font.family} fontWeight={a.font.weight} fontSize={92} fill="#fff">{came}</text>
+      </G>
+    </>
+  );
+};
+
 const ART: Record<SceneId, React.FC<ArtProps>> = {
   shout: Shout, search: SearchPeople, listen: Listen, money: Money, growth: Growth, feed: Feed, skip: Skip, coffee: Coffee,
   trust: Trust, product: Product, film: FilmCam, creator: Creator, audience: Audience, shop: Shop, time: Time, place: Place,
-  message: Message, idea: Idea, views: Views, join: Join, love: Love, word: BigWord,
+  message: Message, idea: Idea, views: Views, join: Join, love: Love, compare: Compare, confused: Confused, falling: Falling, steps: Steps, rocket: Rocket,
+  target: Target, magnet: Magnet, deal: Deal, stars: Stars, date: DateArt, trophy: Trophy, notify: Notify, word: BigWord,
 };
 export const Art: React.FC<ArtProps & { id: SceneId }> = ({ id, ...a }) => React.createElement(ART[id] ?? BigWord, a);

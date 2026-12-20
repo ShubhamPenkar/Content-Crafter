@@ -7,6 +7,7 @@ import { Readable } from 'stream';
 import { pipeline } from 'stream/promises';
 import * as yauzl from 'yauzl';
 import { z } from 'zod';
+import { addPosts, loadPosts, PostShape } from '../calendar/server';
 import { SCENE_IDS } from '../reel-engine/scenes';
 import { dirs, MEDIA_DIR, UserError } from '../reel-engine/server/env';
 import { BrandInput, wrap } from '../reel-engine/server/http';
@@ -152,6 +153,8 @@ const Manifest = z.object({
   version: z.number(),
   projects: z.array(ProjectShape).max(500),
   reels: z.array(ReelShape).max(1000),
+  /** Only in a full backup. */
+  posts: z.array(PostShape).max(5000).default([]),
 });
 
 const usable = (r: Reel) => r.duration > 0 && ['ready', 'error', 'rendering'].includes(r.status.stage);
@@ -229,7 +232,7 @@ function restore(raw: unknown, media: Map<string, string>) {
       missing++;
     }
   }
-  const { projects, reels } = mapMedia(parsed.data, (m) => placed.get(urlOf(m)));
+  const { projects, reels, posts } = mapMedia(parsed.data, (m) => placed.get(urlOf(m)));
 
   ensureSfx();
   const newIds = new Map<string, string>();
@@ -251,6 +254,12 @@ function restore(raw: unknown, media: Map<string, string>) {
       status: { stage: 'ready', progress: 1, message: 'Ready' },
     } as Reel);
   }
+  for (const p of projects) {
+    const id = `project-${crypto.randomUUID()}`;
+    if (typeof p.id === 'string') newIds.set(p.id, id);
+    p.id = id;
+  }
+  const planned = addPosts(posts.map((p) => ({ ...p, reelId: p.reelId && newIds.get(p.reelId), projectId: p.projectId && newIds.get(p.projectId) })));
   return {
     projects: projects.map((p) => ({
       ...p,
@@ -259,6 +268,7 @@ function restore(raw: unknown, media: Map<string, string>) {
       assets: p.assets.filter((a) => a.url && !a.url.startsWith('blob:')),
     })),
     reels: reels.length,
+    posts: planned,
     missing,
   };
 }
@@ -276,7 +286,7 @@ export function projectRoutes(router: Router): void {
       else if (reel && reel.status.stage !== 'error' && !allReels) throw new UserError('The reel in this project is still being made. Try again when it finishes.');
       else missing++;
     }
-    const manifest = JSON.stringify({ format: FORMAT, version: VERSION, savedAt: new Date().toISOString(), projects, reels });
+    const manifest = JSON.stringify({ format: FORMAT, version: VERSION, savedAt: new Date().toISOString(), projects, reels, posts: allReels ? loadPosts() : undefined });
     const files = mediaIn(JSON.parse(manifest)).filter((m) => {
       if (fs.existsSync(diskPath(m))) return true;
       missing++;

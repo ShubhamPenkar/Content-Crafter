@@ -2,6 +2,8 @@ import type { ReelMode, Shot } from './types';
 
 /** Every animated picture, its name in the studio, and the spoken words that call for it. Earlier rows win. */
 export const SCENES = [
+  // First, so that "wasted budget" or "lost sales" never shows money piling up.
+  { id: 'falling', label: 'Falling chart', match: /^(dropp|drops$|falls?$|falling|fell$|los[et]|losing|wast|declin|decreas|shrink|burn)/ },
   { id: 'shout', label: 'Megaphone', match: /^(shout|yell|loud|announce|promot|launch)/ },
   { id: 'search', label: 'Searching for a person', match: /^(find|found|search|discover|look|hire|right)/ },
   { id: 'listen', label: 'Listening', match: /^(listen|hear|music|podcast|audio|sound)/ },
@@ -23,6 +25,17 @@ export const SCENES = [
   { id: 'views', label: 'Eye', match: /^(view|watch|see|seen|eye|visib)/ },
   { id: 'join', label: 'Puzzle pieces joining', match: /^(join|together|partner|connect|match|collab|team|agency|jodo|we$|both|fit)/ },
   { id: 'love', label: 'Hearts', match: /^(love|like|viral|engag|happy|enjoy|favou?rite|amazing|beautiful|real$)/ },
+  { id: 'compare', label: 'Before and after', match: /^(before|after$|versus|vs$|instead|compar|chang|transform|switch|differen)/ },
+  { id: 'confused', label: 'Confused person', match: /^(why$|confus|wonder|problem|struggl|stuck|hard$|wrong|fail|mistake|worr|nobody)/ },
+  { id: 'steps', label: 'Checklist', match: /^(steps?$|check|list$|rules?$|easy|easier|brief|ready|done$|process|prepare)/ },
+  { id: 'deal', label: 'Signing a deal', match: /^(deals?$|sign|contract|agree|terms?$|offer|hired|approv|partnership)/ },
+  { id: 'stars', label: 'Five-star review', match: /^(stars?$|review|rating|rated?$|feedback|proof|prove|testimon|quality)/ },
+  { id: 'target', label: 'Bullseye', match: /^(target|goal|aim|focus|exact|niche|perfect|accura|bullseye)/ },
+  { id: 'magnet', label: 'Magnet pulling people in', match: /^(attract|magnet|pull|bring|draws?$|drawn$|gain|convert|hook)/ },
+  { id: 'rocket', label: 'Rocket', match: /^(rocket|start|begin|kick|skyrocket|fly$|flies|takeoff|faster|explod|power)/ },
+  { id: 'date', label: 'Calendar', match: /^(calendar|schedul|monday|tuesday|wednesday|thursday|friday|saturday|sunday|weekend|daily|weekly|monthly|dates?$|event|consisten|regular)/ },
+  { id: 'trophy', label: 'Trophy', match: /^(troph|award|champion|top$|leader|beats?$|reward|proud|celebrat)/ },
+  { id: 'notify', label: 'Phone notifications', match: /^(notif|alert|ping|buzz|inbox|leads?$|enquir|inquir|book(ed|ing)|sign-?ups?)/ },
   { id: 'word', label: 'Big moving text', match: /(?!)/ },
 ] as const;
 
