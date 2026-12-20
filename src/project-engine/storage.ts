@@ -121,13 +121,15 @@ export function loadProjectsFromStorage(): { projects: JodoCoProject[]; activeId
 }
 
 /**
- * Saves projects and active project ID to localStorage.
+ * Saves projects and active project ID to localStorage. False when the browser refuses, usually because its storage is full.
  */
-export function saveProjectsToStorage(projects: JodoCoProject[], activeId: string): void {
+export function saveProjectsToStorage(projects: JodoCoProject[], activeId: string): boolean {
   try {
     localStorage.setItem(WORKSPACE_STORAGE_KEYS.PROJECTS_LIST, JSON.stringify(projects));
     localStorage.setItem(WORKSPACE_STORAGE_KEYS.ACTIVE_PROJECT_ID, activeId);
+    return true;
   } catch (error) {
     console.error('Failed to save projects to storage:', error);
+    return false;
   }
 }

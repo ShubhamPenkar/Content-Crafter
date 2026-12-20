@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   FolderKanban,
   Plus,
@@ -12,9 +12,13 @@ import {
   Layers,
   Sparkles,
   ArrowRight,
-  Shield,
+  Download,
+  FolderOpen,
+  Loader2,
 } from 'lucide-react';
+import { openProjectFile, saveProjectFile } from '../project-engine/files';
 import { JodoCoProject } from '../project-engine/types';
+import { Notice } from '../ui/kit';
 
 interface ProjectManagerModalProps {
   isOpen: boolean;
@@ -26,6 +30,7 @@ interface ProjectManagerModalProps {
   onRenameProject: (projectId: string, newName: string) => void;
   onDuplicateProject: (projectId: string) => void;
   onDeleteProject: (projectId: string) => void;
+  onAddProjects: (projects: JodoCoProject[]) => void;
 }
 
 export const ProjectManagerModal: React.FC<ProjectManagerModalProps> = ({
@@ -38,6 +43,7 @@ export const ProjectManagerModal: React.FC<ProjectManagerModalProps> = ({
   onRenameProject,
   onDuplicateProject,
   onDeleteProject,
+  onAddProjects,
 }) => {
   const [isCreating, setIsCreating] = useState(false);
   const [newProjectName, setNewProjectName] = useState('');
@@ -46,7 +52,39 @@ export const ProjectManagerModal: React.FC<ProjectManagerModalProps> = ({
   const [editNameValue, setEditNameValue] = useState('');
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
 
+  const [busy, setBusy] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{ text: string; tone?: 'error' | 'success' } | null>(null);
+  const picker = useRef<HTMLInputElement>(null);
+
   if (!isOpen) return null;
+
+  const run = async (working: string, job: () => Promise<{ text: string; tone?: 'success' } | null>) => {
+    setBusy(working);
+    setNotice(null);
+    try {
+      setNotice(await job());
+    } catch (e) {
+      setNotice({ text: e instanceof Error ? e.message : String(e), tone: 'error' });
+    } finally {
+      setBusy(null);
+    }
+  };
+  const left = (n: number) => (n ? `${n} ${n === 1 ? 'part was' : 'parts were'} missing (a reel, picture or clip).` : '');
+  const saveToFile = (list: JodoCoProject[], everything = false) =>
+    run('Saving the file', async () => {
+      const missing = await saveProjectFile(list, everything);
+      return missing ? { text: `File saved, but ${left(missing)}` } : null;
+    });
+  const openFile = (file?: File) => {
+    if (!file) return;
+    void run('Opening the file', async () => {
+      const { projects: opened, reels, missing } = await openProjectFile(file);
+      onAddProjects(opened);
+      const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+      const added = `Added ${count(opened.length, 'project')} and ${count(reels, 'reel')}`;
+      return missing ? { text: `${added}, but ${left(missing)}` } : { text: `${added}.`, tone: 'success' };
+    });
+  };
 
   const handleStartCreate = () => {
     setIsCreating(true);
@@ -78,7 +116,7 @@ export const ProjectManagerModal: React.FC<ProjectManagerModalProps> = ({
     <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center z-50 p-4">
       <div className="bg-white border border-ink/10 rounded-2xl max-w-3xl w-full shadow-lg max-h-[85vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
         {/* Modal Header */}
-        <div className="p-6 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+        <div className="relative p-6 border-b border-slate-100 flex flex-wrap gap-4 items-center justify-between bg-slate-50/50">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-ink text-white flex items-center justify-center font-bold shadow-xs">
               <FolderKanban className="w-5 h-5 text-mint" />
@@ -94,6 +132,15 @@ export const ProjectManagerModal: React.FC<ProjectManagerModalProps> = ({
           </div>
 
           <div className="flex items-center gap-2">
+            <input ref={picker} type="file" accept=".jodoco" aria-label="Open a project file" className="hidden" onChange={(e) => { openFile(e.target.files?.[0]); e.target.value = ''; }} />
+            <button
+              onClick={() => picker.current?.click()}
+              disabled={Boolean(busy)}
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-line hover:bg-lilac-soft text-ink text-xs font-bold transition-all cursor-pointer disabled:opacity-50"
+            >
+              <FolderOpen className="w-4 h-4" />
+              <span>Open file</span>
+            </button>
             {!isCreating && (
               <button
                 onClick={handleStartCreate}
@@ -105,7 +152,8 @@ export const ProjectManagerModal: React.FC<ProjectManagerModalProps> = ({
             )}
             <button
               onClick={onClose}
-              className="p-2 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-100 transition-colors cursor-pointer"
+              aria-label="Close"
+              className="max-sm:absolute max-sm:top-6 max-sm:right-4 p-2 text-slate-500 hover:text-slate-700 rounded-xl hover:bg-slate-100 transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -114,6 +162,13 @@ export const ProjectManagerModal: React.FC<ProjectManagerModalProps> = ({
 
         {/* Modal Body */}
         <div className="p-6 overflow-y-auto flex-1 space-y-4">
+          {busy && (
+            <p role="status" className="flex items-center gap-2 text-sm font-semibold text-ink">
+              <Loader2 className="w-4 h-4 animate-spin" /> {busy}
+            </p>
+          )}
+          {notice && <Notice tone={notice.tone}>{notice.text}</Notice>}
+
           {/* Create New Project Inline Form */}
           {isCreating && (
             <form
@@ -298,6 +353,16 @@ export const ProjectManagerModal: React.FC<ProjectManagerModalProps> = ({
                     ) : (
                       <>
                         <button
+                          onClick={() => saveToFile([project])}
+                          disabled={Boolean(busy)}
+                          className="p-2 text-slate-400 hover:text-ink hover:bg-slate-100 rounded-xl transition-colors cursor-pointer disabled:opacity-50"
+                          title="Save to a file, for a backup or a teammate"
+                          aria-label={`Save ${project.name} to a file`}
+                        >
+                          <Download className="w-4 h-4" />
+                        </button>
+
+                        <button
                           onClick={() => onDuplicateProject(project.id)}
                           className="p-2 text-slate-400 hover:text-ink hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
                           title="Duplicate Project"
@@ -342,8 +407,16 @@ export const ProjectManagerModal: React.FC<ProjectManagerModalProps> = ({
         </div>
 
         {/* Modal Footer */}
-        <div className="p-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400">
-          <span>Projects are saved automatically in this browser.</span>
+        <div className="p-4 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center gap-3 text-xs text-slate-600">
+          <span className="mr-auto">Projects are kept in this browser only.</span>
+          <button
+            onClick={() => saveToFile(projects, true)}
+            disabled={Boolean(busy)}
+            title="Every project, and every reel on this computer"
+            className="px-4 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold hover:bg-slate-50 cursor-pointer disabled:opacity-50"
+          >
+            Back up everything
+          </button>
           <button
             onClick={onClose}
             className="px-4 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold hover:bg-slate-50 cursor-pointer"

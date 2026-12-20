@@ -1,5 +1,5 @@
 import React from 'react';
-import { AlertTriangle, Upload } from 'lucide-react';
+import { AlertTriangle, Check, Upload } from 'lucide-react';
 import type { Brand } from '../reel-engine/types';
 
 /** Shared look for every screen. The colours are named in src/index.css. */
@@ -21,9 +21,9 @@ export const Field: React.FC<{ title: string; children: React.ReactNode }> = ({ 
   </div>
 );
 
-export const Notice: React.FC<{ tone?: 'error'; children: React.ReactNode }> = ({ tone, children }) => (
-  <div role={tone === 'error' ? 'alert' : 'status'} className={`flex gap-2.5 rounded-lg border p-3.5 text-sm ${tone === 'error' ? 'border-rose-200 bg-rose-50 text-rose-900' : 'border-amber-200 bg-amber-50 text-amber-900'}`}>
-    <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
+export const Notice: React.FC<{ tone?: 'error' | 'success'; children: React.ReactNode }> = ({ tone, children }) => (
+  <div role={tone === 'error' ? 'alert' : 'status'} className={`flex gap-2.5 rounded-lg border p-3.5 text-sm ${tone === 'error' ? 'border-rose-200 bg-rose-50 text-rose-900' : tone === 'success' ? 'border-emerald-200 bg-emerald-50 text-emerald-900' : 'border-amber-200 bg-amber-50 text-amber-900'}`}>
+    {tone === 'success' ? <Check className="w-4 h-4 mt-0.5 shrink-0" /> : <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />}
     <div className="min-w-0 break-words">{children}</div>
   </div>
 );

@@ -36,7 +36,14 @@ The code is in `src/carousel-engine`. No AI key is needed.
 | Pictures | `server.ts` | The reel illustrations, Pixabay photos, or your own uploads. |
 | Downloads | `api.ts` | A zip of PNGs for Instagram, a PDF for LinkedIn, or one slide. |
 
-Projects, brand settings and carousels are saved in the browser, so each person has their own.
+## Backing up and sharing projects
+
+Projects, brand settings and carousels are saved in the browser, so each person has their own, and clearing browser data deletes them. Click the project name to open Projects:
+
+- The download button saves one project as a `.jodoco` file, with its carousel, brand, photos, and reel with clips and voiceover. Send it to a teammate, who clicks **Open file**.
+- **Back up everything** saves every project and every reel on this computer.
+
+Opening a file always adds copies and never replaces anything. Finished videos are not included, so export the reel again after opening. The code is in `src/project-engine/server.ts`.
 
 Generated files are kept in `media/`, which is not committed.
 
