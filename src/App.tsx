@@ -2,7 +2,6 @@ import React, { useRef, useState } from 'react';
 import { CalendarDays, ChevronDown, Film, FolderKanban, GalleryHorizontal, Palette } from 'lucide-react';
 import { CalendarPage } from './calendar/CalendarPage';
 import type { PostDraft } from './calendar/types';
-import { JODOCO_LOGO } from './brand/assets';
 import { AssetLibraryView } from './components/AssetLibraryView';
 import { BrandPage } from './components/BrandPage';
 import { CarouselStudio } from './components/CarouselStudio';
@@ -53,14 +52,11 @@ export default function App() {
   return (
     <div className="min-h-screen bg-canvas text-ink lg:grid lg:grid-cols-[224px_minmax(0,1fr)]">
       <aside className="p-4 lg:sticky lg:top-0 lg:h-screen flex flex-col gap-4 lg:gap-6">
-        <div className="flex lg:flex-col items-center lg:items-stretch justify-between gap-3 lg:gap-5">
-          <img src={JODOCO_LOGO} alt="JodoCo" className="h-11 lg:h-14 w-auto self-start object-contain" />
-          <button onClick={() => setManaging(true)} className="flex items-center gap-2 min-w-0 rounded-lg bg-white border border-line px-3 py-2 text-sm font-semibold text-left hover:bg-lilac-soft cursor-pointer" aria-label={`Project: ${activeProject.name}. Switch or manage projects`}>
-            <FolderKanban className="w-4 h-4 shrink-0" />
-            <span className="truncate flex-1 max-w-40 lg:max-w-none">{activeProject.name}</span>
-            <ChevronDown className="w-4 h-4 shrink-0" />
-          </button>
-        </div>
+        <button onClick={() => setManaging(true)} className="flex items-center gap-2 min-w-0 rounded-lg bg-white border border-line px-3 py-2 text-sm font-semibold text-left hover:bg-lilac-soft cursor-pointer" aria-label={`Project: ${activeProject.name}. Switch or manage projects`}>
+          <FolderKanban className="w-4 h-4 shrink-0" />
+          <span className="truncate flex-1">{activeProject.name}</span>
+          <ChevronDown className="w-4 h-4 shrink-0" />
+        </button>
 
         <nav aria-label="Main" className="grid grid-cols-4 lg:grid-cols-1 gap-1">
           {MAIN.map((t) => (
