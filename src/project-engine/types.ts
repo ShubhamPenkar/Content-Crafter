@@ -72,4 +72,4 @@ export interface JodoCoProject {
 
 export type ProjectSaveStatus = 'saved' | 'saving' | 'unsaved' | 'failed';
 
-export type WorkspaceTab = 'content' | 'reel' | 'carousel' | 'brand' | 'assets' | 'classic' | 'quality';
+export type WorkspaceTab = 'content' | 'reel' | 'carousel' | 'calendar' | 'brand' | 'assets' | 'classic' | 'quality';

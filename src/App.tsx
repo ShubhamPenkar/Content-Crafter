@@ -1,5 +1,7 @@
 import React, { useRef, useState } from 'react';
-import { ChevronDown, Film, FolderKanban, GalleryHorizontal, Palette } from 'lucide-react';
+import { CalendarDays, ChevronDown, Film, FolderKanban, GalleryHorizontal, Palette } from 'lucide-react';
+import { CalendarPage } from './calendar/CalendarPage';
+import type { PostDraft } from './calendar/types';
 import { JODOCO_LOGO } from './brand/assets';
 import { AssetLibraryView } from './components/AssetLibraryView';
 import { BrandPage } from './components/BrandPage';
@@ -17,6 +19,7 @@ import { ReelStudio } from './reel-engine/ui/ReelStudio';
 const MAIN: { id: WorkspaceTab; label: string; icon: React.ReactNode }[] = [
   { id: 'reel', label: 'Reels', icon: <Film className="w-5 h-5" /> },
   { id: 'carousel', label: 'Carousel', icon: <GalleryHorizontal className="w-5 h-5" /> },
+  { id: 'calendar', label: 'Calendar', icon: <CalendarDays className="w-5 h-5" /> },
   { id: 'brand', label: 'Brand', icon: <Palette className="w-5 h-5" /> },
 ];
 const OLDER: { id: WorkspaceTab; label: string }[] = [
@@ -30,10 +33,22 @@ export default function App() {
   const w = useProjectWorkspace();
   const { activeProject, activeTab, setActiveTab } = w;
   const [managing, setManaging] = useState(false);
+  const [draft, setDraft] = useState<PostDraft | null>(null);
   const older = useRef<HTMLDetailsElement>(null);
 
   const brand = activeProject.brandKit ?? DEFAULT_BRAND;
   const script = activeProject.generatedContent?.coreReel.scenes.map((s) => s.voiceoverScript).join(' ') || activeProject.originalScript;
+
+  const plan = (post: PostDraft) => {
+    setDraft(post);
+    setActiveTab('calendar');
+  };
+  const openReel = (reelId: string) => {
+    const owner = activeProject.reelId === reelId ? activeProject : w.projects.find((p) => p.reelId === reelId);
+    if (owner) w.switchProject(owner.id);
+    else w.updateActiveProject((prev) => ({ ...prev, reelId }));
+    setActiveTab('reel');
+  };
 
   return (
     <div className="min-h-screen bg-canvas text-ink lg:grid lg:grid-cols-[224px_minmax(0,1fr)]">
@@ -47,7 +62,7 @@ export default function App() {
           </button>
         </div>
 
-        <nav aria-label="Main" className="grid grid-cols-3 lg:grid-cols-1 gap-1">
+        <nav aria-label="Main" className="grid grid-cols-4 lg:grid-cols-1 gap-1">
           {MAIN.map((t) => (
             <button
               key={t.id}
@@ -87,9 +102,31 @@ export default function App() {
             brand={activeProject.brandKit}
             onReelChange={(reelId) => w.updateActiveProject((prev) => ({ ...prev, reelId }))}
             onBrandChange={(brandKit) => w.updateActiveProject((prev) => ({ ...prev, brandKit }))}
+            onPlan={plan}
           />
         )}
-        {activeTab === 'carousel' && <CarouselStudio key={activeProject.id} project={activeProject.carouselProject} brand={brand} script={script} onChange={w.updateCarouselProject} />}
+        {activeTab === 'carousel' && (
+          <CarouselStudio
+            key={activeProject.id}
+            project={activeProject.carouselProject}
+            brand={brand}
+            script={script}
+            onChange={w.updateCarouselProject}
+            onPlan={() => plan({ kind: 'carousel', projectId: activeProject.id, title: (activeProject.carouselProject.slides[0]?.headline || activeProject.name).slice(0, 200) })}
+          />
+        )}
+        {activeTab === 'calendar' && (
+          <CalendarPage
+            projects={w.projects}
+            draft={draft}
+            onDraftUsed={() => setDraft(null)}
+            onOpenReel={openReel}
+            onOpenCarousel={(id) => {
+              w.switchProject(id);
+              setActiveTab('carousel');
+            }}
+          />
+        )}
         {activeTab === 'brand' && <BrandPage brand={brand} onChange={(brandKit) => w.updateActiveProject((prev) => ({ ...prev, brandKit }))} />}
         {activeTab === 'assets' && (
           <AssetLibraryView

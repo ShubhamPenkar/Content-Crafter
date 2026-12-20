@@ -644,7 +644,8 @@ export function useProjectWorkspace(): UseProjectWorkspaceReturn {
         let name = p.name || 'Untitled project';
         for (let n = 2; names.has(name); n++) name = `${p.name} (${n})`;
         names.add(name);
-        return { ...p, id: `project-${crypto.randomUUID()}`, name };
+        // The server has already given each one a new id.
+        return { ...p, name };
       });
       setProjects((prev) => [...added, ...prev]);
       setActiveProjectId(added[0].id);
